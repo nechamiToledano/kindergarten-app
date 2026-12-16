@@ -28,6 +28,9 @@
   --play-wrong: #d1705c;
   --play-ink-soft: rgba(51, 64, 59, 0.72);
   --play-panel: #fff;
+  /* The client's own art is drawn with a heavy black outline; every picture
+     in a game gets the same frame so mixed sources look like one set. */
+  --play-image-frame: 3px solid #1b1f1d;
   --play-glass: rgba(255, 255, 255, 0.6);
   --play-glass-strong: rgba(255, 255, 255, 0.85);
   --play-line: rgba(51, 64, 59, 0.18);
@@ -435,9 +438,31 @@
   margin-block-start: clamp(4rem, 9vw, 5rem);
 }
 
-/* One speaker button: solid and large enough for a small hand. Waves pulse
-   while the instruction is speaking (tap = silence); a slash replaces them
-   when muted (tap = hear it again). */
+/* Speaker buttons, each solid and large enough for a small hand: hear the
+   instruction again, hear the tested sound again, and mute the instruction.
+   Waves pulse on whichever is playing. */
+.speaker-group {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.speaker-btn.speaker-btn-sound {
+  background: var(--play-correct);
+}
+
+.speaker-btn.speaker-btn-mute {
+  inline-size: 44px;
+  block-size: 44px;
+  align-self: center;
+  background: rgba(51, 64, 59, 0.35);
+}
+
+.speaker-btn.speaker-btn-mute .speaker-icon {
+  inline-size: 24px;
+  block-size: 24px;
+}
+
 .speaker-btn {
   flex-shrink: 0;
   inline-size: 56px;
@@ -463,7 +488,21 @@
 }
 
 .speaker-btn.is-muted {
-  background: rgba(51, 64, 59, 0.55);
+  background: var(--play-wrong);
+}
+
+.speaker-muted-note {
+  align-self: center;
+  padding: 0.35rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--play-wrong-soft);
+  color: var(--play-wrong);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .speaker-icon {
@@ -680,11 +719,29 @@
   border-color: var(--play-cool);
 }
 
-.game-image-card-frame {
+.game-image-card-frame,
+.game-framed-image {
   display: block;
   inline-size: 100%;
+  border: var(--play-image-frame);
   border-radius: 18px;
   overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* "Hear it again" hint: the picture whose sound is playing pulses. */
+.game-image-card.is-cued {
+  border-color: var(--play-warm);
+  animation: cue-pulse 700ms ease-in-out infinite;
+}
+
+@keyframes cue-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(246, 163, 92, 0); }
+  50% { box-shadow: 0 0 0 10px rgba(246, 163, 92, 0.55); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-image-card.is-cued { animation: none; box-shadow: 0 0 0 6px rgba(246, 163, 92, 0.55); }
 }
 
 .game-image-card-check {
@@ -815,9 +872,16 @@
   animation: drop-pop 260ms var(--play-ease);
 }
 
+/* Once every piece is in, the finished picture gets the same black frame as
+   every other picture, drawn on top of the pieces so it is actually seen. */
 .puzzle-stage.is-complete .puzzle-frame {
-  border-style: solid;
-  border-color: var(--play-cool);
+  z-index: 2;
+  border: 0;
+  background: transparent;
+  box-shadow: 0 0 0 5px #1b1f1d;
+  border-radius: 4px;
+  pointer-events: none;
+  animation: drop-pop 260ms var(--play-ease);
 }
 
 .game-tap-pad {
@@ -902,7 +966,7 @@
   overflow: hidden;
   cursor: pointer;
   box-shadow: 0 10px 24px -18px rgba(51, 64, 59, 0.6);
-  border: 4px solid var(--play-panel);
+  border: var(--play-image-frame);
 }
 
 .hotspot-hint {
@@ -1136,4 +1200,43 @@
 
 .instruction-item.is-selected {
   filter: drop-shadow(0 0 0 var(--accent-2)) drop-shadow(0 0 10px var(--accent-2));
+}
+
+/* Ordering picture cards: numbered slots fill in as the child taps. */
+.sequence-slot {
+  inline-size: clamp(72px, 13vw, 120px);
+  block-size: clamp(72px, 13vw, 120px);
+  border: 3px dashed var(--play-ink-soft);
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--play-ink-soft);
+  overflow: hidden;
+}
+
+.sequence-slot img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.game-tap-pad.is-picture {
+  border: var(--play-image-frame);
+  background-color: #fff;
+}
+
+.game-tap-pad.is-used {
+  opacity: 0.3;
+}
+
+/* "העתקת דגם": the model to copy, framed like a card. */
+.pattern-model {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.9rem 1.2rem;
+  border: var(--play-image-frame);
+  border-radius: 20px;
+  background: var(--play-panel);
 }

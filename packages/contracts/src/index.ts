@@ -9,3 +9,4 @@ export * from './reports.js';
 export * from './settings.js';
 export * from './audit.js';
 export * from './media.js';
+export * from './feedback.js';

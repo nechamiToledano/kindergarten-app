@@ -4,6 +4,7 @@ import {
   AssessmentIcon,
   ChildrenIcon,
   DashboardIcon,
+  FeedbackWidget,
   LibraryIcon,
   ReportsIcon,
   Spinner,
@@ -22,6 +23,7 @@ import { PracticeScreen } from './features/practice/PracticeScreen';
 import { NewAssessmentButton } from './features/sessions/NewAssessmentDialog';
 import { useAuth } from './shared/auth/AuthProvider';
 import { useOutbox } from './shared/outbox/OutboxProvider';
+import { feedbackClient } from './shared/api/endpoints';
 
 const ROLE_LABELS: Record<string, string> = {
   TEACHER: 'גננת',
@@ -70,13 +72,18 @@ export default function App() {
   if (status === 'anon') return <LoginScreen />;
 
   return (
-    <Routes>
-      {/* Chrome-free surfaces — a child is holding the device. */}
-      <Route path="/run/:sessionId" element={<SessionRunner />} />
-      <Route path="/practice" element={<PracticeScreen />} />
-      <Route path="/library/preview/:subdomainId" element={<LibraryPreviewScreen />} />
-      <Route path="*" element={<ShellRoutes />} />
-    </Routes>
+    <>
+      <Routes>
+        {/* Chrome-free surfaces — a child is holding the device. */}
+        <Route path="/run/:sessionId" element={<SessionRunner />} />
+        <Route path="/practice" element={<PracticeScreen />} />
+        <Route path="/library/preview/:subdomainId" element={<LibraryPreviewScreen />} />
+        <Route path="*" element={<ShellRoutes />} />
+      </Routes>
+      {/* On every screen, the play surfaces included: those are what the client
+          most needs to comment on. Gated by the `feedback.widget` setting. */}
+      <FeedbackWidget app="web" client={feedbackClient} />
+    </>
   );
 
   function ShellRoutes() {

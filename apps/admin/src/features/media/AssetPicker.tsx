@@ -8,6 +8,29 @@ import { mediaLibraryApi } from './api';
  * a tone for this at play time; there's no real file an <audio> tag can load. */
 const isToneUrl = (url: string): boolean => url.startsWith('tone:');
 
+/** A line apps/web reads aloud with the device's voice — also not a file an <audio> tag can load. */
+const SPEECH_PREFIX = 'say:';
+const isSpeechUrl = (url: string): boolean => url.startsWith(SPEECH_PREFIX);
+const speechText = (url: string): string => {
+  try {
+    return decodeURIComponent(url.slice(SPEECH_PREFIX.length));
+  } catch {
+    return url.slice(SPEECH_PREFIX.length);
+  }
+};
+const speechUrl = (text: string): string => `${SPEECH_PREFIX}${encodeURIComponent(text)}`;
+
+function speakPreview(text: string) {
+  const synth = window.speechSynthesis;
+  if (!synth) return;
+  synth.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'he-IL';
+  const hebrewVoice = synth.getVoices().find((v) => v.lang.startsWith('he'));
+  if (hebrewVoice) utterance.voice = hebrewVoice;
+  synth.speak(utterance);
+}
+
 /**
  * Inline asset control used everywhere a game config needs an image/audio URL
  * (SchemaForm's generated fields, HotspotEditor). Lets a non-technical editor
@@ -25,6 +48,33 @@ export function AssetPicker({
   onChange: (url: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  if (kind === 'audio' && isSpeechUrl(value)) {
+    return (
+      <div className="grid gap-2">
+        <span className="text-xs text-muted-foreground">
+          טקסט שהמערכת מקריאה בקול (עד שתעלה הקלטה אמיתית)
+        </span>
+        <div className="flex items-center gap-2">
+          <Input value={speechText(value)} onChange={(e) => onChange(speechUrl(e.target.value))} />
+          <Button type="button" variant="outline" onClick={() => speakPreview(speechText(value))}>
+            השמע
+          </Button>
+          <Button type="button" variant="outline" onClick={() => setOpen(true)}>
+            החלפה בהקלטה
+          </Button>
+        </div>
+        <AssetPickerModal
+          open={open}
+          kind={kind}
+          onClose={() => setOpen(false)}
+          onPick={(url) => {
+            onChange(url);
+            setOpen(false);
+          }}
+        />
+      </div>
+    );
+  }
   return (
     <div className="grid gap-2">
       {value ? (
@@ -55,6 +105,11 @@ export function AssetPicker({
         <Button type="button" variant="outline" onClick={() => setOpen(true)}>
           {kind === 'image' ? 'בחר תמונה' : 'בחר קול'}
         </Button>
+        {kind === 'audio' && (
+          <Button type="button" variant="outline" onClick={() => onChange(speechUrl(''))}>
+            טקסט להקראה
+          </Button>
+        )}
       </div>
       <AssetPickerModal
         open={open}

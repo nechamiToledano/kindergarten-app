@@ -41,14 +41,30 @@ export function PatternSequence({ config, disabled, onAnswer }: GameComponentPro
 
   return (
     <div style={{ display: 'grid', gap: '1.5rem', justifyItems: 'center' }}>
-      <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-        {config.prefix.map((id, i) => (
-          <Dot key={`prefix-${i}`} color={colorOf(id)} />
-        ))}
-        {Array.from({ length: config.blankCount }, (_, i) => (
-          <Dot key={`blank-${i}`} color={filled[i] ? colorOf(filled[i]) : '#fff'} outline={!filled[i]} />
-        ))}
-      </div>
+      {config.copyModel ? (
+        // Copying a model: the model sits framed on its own row, the child's copy below it.
+        <>
+          <div className="pattern-model">
+            {config.prefix.map((id, i) => (
+              <Dot key={`prefix-${i}`} color={colorOf(id)} />
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+            {Array.from({ length: config.blankCount }, (_, i) => (
+              <Dot key={`blank-${i}`} color={filled[i] ? colorOf(filled[i]) : '#fff'} outline={!filled[i]} />
+            ))}
+          </div>
+        </>
+      ) : (
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+          {config.prefix.map((id, i) => (
+            <Dot key={`prefix-${i}`} color={colorOf(id)} />
+          ))}
+          {Array.from({ length: config.blankCount }, (_, i) => (
+            <Dot key={`blank-${i}`} color={filled[i] ? colorOf(filled[i]) : '#fff'} outline={!filled[i]} />
+          ))}
+        </div>
+      )}
       <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
         {config.palette.map((swatch) => (
           <button

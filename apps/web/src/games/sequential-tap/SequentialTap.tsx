@@ -17,9 +17,13 @@ export function SequentialTap({ config, disabled, onAnswer }: GameComponentProps
   const [taps, setTaps] = useState<string[]>([]);
   const [rejectedPad, setRejectedPad] = useState<string | null>(null);
   const full = taps.length >= config.correctSequence.length;
+  // Picture cards (a morning routine, a story): each card is used once and
+  // lands in a numbered slot, so the child sees the order being built.
+  const pictureMode = config.pads.every((pad) => Boolean(pad.imageUrl));
+  const used = new Set(pictureMode ? taps : []);
 
   const tap = (id: string) => {
-    if (disabled || full) return;
+    if (disabled || full || used.has(id)) return;
     if (config.validateEachStep && id !== config.correctSequence[taps.length]) {
       void play('/assets/audio/sfx-wrong.wav');
       setRejectedPad(id);
@@ -32,22 +36,39 @@ export function SequentialTap({ config, disabled, onAnswer }: GameComponentProps
 
   return (
     <div style={{ display: 'grid', gap: '1.5rem', justifyItems: 'center' }}>
-      <div style={{ display: 'flex', gap: '1rem', minBlockSize: 44, fontSize: 22, fontWeight: 700 }}>
-        {taps.length === 0
-          ? '—'
-          : taps.map((id, i) => (
-              <span key={i}>{config.pads.find((p) => p.id === id)?.label ?? id}</span>
-            ))}
-      </div>
+      {pictureMode ? (
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+          {config.correctSequence.map((_, i) => {
+            const pad = config.pads.find((p) => p.id === taps[i]);
+            return (
+              <div key={i} className="sequence-slot" aria-label={`מקום ${i + 1}`}>
+                {pad ? (
+                  <img src={pad.imageUrl} alt={pad.label ?? pad.id} draggable={false} className="game-framed-image" />
+                ) : (
+                  <span aria-hidden="true">{i + 1}</span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div style={{ display: 'flex', gap: '1rem', minBlockSize: 44, fontSize: 22, fontWeight: 700 }}>
+          {taps.length === 0
+            ? '—'
+            : taps.map((id, i) => (
+                <span key={i}>{config.pads.find((p) => p.id === id)?.label ?? id}</span>
+              ))}
+        </div>
+      )}
       <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
         {config.pads.map((pad) => (
           <button
             key={pad.id}
             type="button"
             aria-label={pad.label ?? pad.id}
-            disabled={disabled || full}
+            disabled={disabled || full || used.has(pad.id)}
             onClick={() => tap(pad.id)}
-            className={`game-tap-pad${rejectedPad === pad.id ? ' shake' : ''}`}
+            className={`game-tap-pad${rejectedPad === pad.id ? ' shake' : ''}${pictureMode ? ' is-picture' : ''}${used.has(pad.id) ? ' is-used' : ''}`}
             style={{
               inlineSize: 'clamp(90px, 18vw, 140px)',
               blockSize: 'clamp(90px, 18vw, 140px)',
@@ -56,6 +77,7 @@ export function SequentialTap({ config, disabled, onAnswer }: GameComponentProps
               background: pad.color,
               backgroundImage: pad.imageUrl ? `url("${pad.imageUrl}")` : undefined,
               backgroundSize: 'cover',
+              border: pad.imageUrl ? 'var(--play-image-frame)' : undefined,
               cursor: disabled || full ? 'default' : 'pointer',
             }}
           />

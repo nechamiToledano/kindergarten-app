@@ -40,6 +40,9 @@ export type SessionEvent =
   // Advances a feedback phase that has no user input of its own (CorrectFeedback,
   // Exhausted). The teacher sees the feedback; the UI ticks it forward on a timer.
   | { type: 'ADVANCE' }
+  // "חזרה": one step back within the run (game → demo → teacher instruction).
+  // Answers already given stay recorded; the attempt count is not rewound.
+  | { type: 'BACK' }
   | { type: 'RATE'; rating: Rating; teacherNote?: string | null };
 
 export function initialSessionState(hasDemo = false): SessionState {
@@ -53,7 +56,25 @@ export function initialSessionState(hasDemo = false): SessionState {
   };
 }
 
+/** Where "חזרה" leads from each phase, or null when it leaves the game (before it starts, or once it is scored). */
+export function previousPhase(state: SessionState): SessionPhase | null {
+  switch (state.phase) {
+    case 'Demo':
+      return 'TeacherInstruction';
+    case 'ChildInstruction':
+    case 'Playing':
+    case 'WrongFeedback':
+      return state.hasDemo ? 'Demo' : 'TeacherInstruction';
+    default:
+      return null;
+  }
+}
+
 export function sessionReducer(state: SessionState, event: SessionEvent): SessionState {
+  if (event.type === 'BACK') {
+    const phase = previousPhase(state);
+    return phase ? { ...state, phase } : state;
+  }
   switch (state.phase) {
     case 'TeacherInstruction':
       if (event.type === 'DONE_PHYSICALLY') {

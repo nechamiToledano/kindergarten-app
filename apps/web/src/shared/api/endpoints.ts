@@ -10,6 +10,7 @@ import type {
   CrossChildPattern,
   Domain,
   ExportFormat,
+  FeedbackItem,
   KindergartenSummary,
   ReportSubdomain,
   SessionDetail,
@@ -21,6 +22,7 @@ import type {
   SyncBatchResult,
   UpdateChild,
 } from '@kga/contracts';
+import type { FeedbackClient } from '@kga/ui';
 import { api, apiBlob } from './client';
 
 /**
@@ -67,6 +69,16 @@ export const uploadPhoto = (file: File) => {
   const form = new FormData();
   form.append('file', file);
   return api<{ url: string }>('/media/upload', { method: 'POST', body: form });
+};
+
+/* ── Client feedback (development) ────────────────────────────────────────── */
+
+export const feedbackClient: FeedbackClient = {
+  enabled: () => api<{ enabled: boolean }>('/feedback/enabled'),
+  submit: (form) => api<FeedbackItem>('/feedback', { method: 'POST', body: form }),
+  mine: () => api<FeedbackItem[]>('/feedback/mine'),
+  reply: (id, text) =>
+    api<FeedbackItem>(`/feedback/${id}/reply`, { method: 'POST', json: { text } }),
 };
 
 /* ── Content ─────────────────────────────────────────────────────────────── */

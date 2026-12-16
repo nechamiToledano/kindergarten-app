@@ -54,6 +54,12 @@ export const BinaryImageChoiceConfigSchema = z.object({
    * shown straight away and never disappear.
    */
   revealAfterAudio: z.boolean().optional(),
+  /**
+   * One option id per sound clip (`promptAudioUrl`, then each of
+   * `sequenceAudioUrls`). From the child's second replay onward, the option
+   * whose sound is playing blinks, as a hint.
+   */
+  sequenceCueOptionIds: z.array(z.string().min(1)).min(1).optional(),
   options: z.tuple([ImageOptionSchema, ImageOptionSchema]),
   correctOptionId: z.string().min(1),
 });
@@ -62,6 +68,8 @@ export const BinaryImageChoiceConfigSchema = z.object({
 export const MultiImageChoiceConfigSchema = z.object({
   gameType: z.literal('MULTI_IMAGE_CHOICE'),
   promptAudioUrl: z.string().min(1),
+  /** Extra clips chained after promptAudioUrl (e.g. the animals' names, then just the opening sound). */
+  sequenceAudioUrls: z.array(z.string().min(1)).min(1).optional(),
   /** A reference image shown above the options, for match-to-sample/lotto tasks. */
   sampleImageUrl: z.string().min(1).optional(),
   options: z.array(ImageOptionSchema).min(3).max(6),
@@ -102,6 +110,12 @@ export const DragMatchConfigSchema = z.object({
   promptAudioUrl: z.string().min(1),
   matchMode: z.enum(['EXACT', 'BIJECTION']).default('EXACT'),
   maxPerTarget: z.number().int().min(1).max(4).optional(),
+  /**
+   * EXACT mode only: a drop onto the wrong target bounces back with the error
+   * sound and a right drop is confirmed with a sound, instead of everything
+   * being judged only when the child taps "אישור".
+   */
+  validateEachStep: z.boolean().optional(),
   pairs: z
     .array(
       z.object({
@@ -313,6 +327,8 @@ const PatternSequenceObjectSchema = z.object({
   gameType: z.literal('PATTERN_SEQUENCE'),
   promptAudioUrl: z.string().min(1),
   palette: z.array(z.object({ id: z.string().min(1), color: z.string().min(1), label: z.string().optional() })).min(2).max(6),
+  /** "העתקת דגם": show `prefix` as a model on its own row and the blanks as the copy below it. */
+  copyModel: z.boolean().optional(),
   prefix: z.array(z.string().min(1)).min(2),
   blankCount: z.number().int().min(1).max(8),
   correctContinuation: z.array(z.string().min(1)).min(1).max(8),

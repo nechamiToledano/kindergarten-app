@@ -17,6 +17,10 @@ export interface GameComponentProps<C extends GameConfig = GameConfig> {
   attempt?: number;
   /** How many clips of the spoken prompt sequence have finished playing so far. */
   promptClipsDone?: number;
+  /** Index of the sound clip playing right now (the tested sound, not the instruction), or null. */
+  playingClip?: number | null;
+  /** How many times the child has asked to hear the sound again. */
+  soundReplays?: number;
   /** The child's answer, in the shape the matching plugin's `score` expects. */
   onAnswer: (value: unknown) => void;
 }

@@ -7,7 +7,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { isToneUrl } from '../assets/placeholder';
+import { noteFeedbackSound } from '@kga/ui';
+import { isSpeechUrl, isToneUrl, speechText } from '../assets/placeholder';
 
 /**
  * §11.4 — Safari blocks audio without a prior user gesture. A single provider
@@ -35,6 +36,20 @@ interface AudioUnlockValue {
 
 const AudioUnlockContext = createContext<AudioUnlockValue | null>(null);
 
+/** The voice list loads asynchronously (empty on the first call in Chrome). */
+function waitForVoices(synth: SpeechSynthesis): Promise<void> {
+  if (synth.getVoices().length) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      synth.removeEventListener('voiceschanged', done);
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(done, 1000);
+    synth.addEventListener('voiceschanged', done);
+  });
+}
+
 export function AudioUnlockProvider({ children }: { children: ReactNode }) {
   const ctxRef = useRef<AudioContext | null>(null);
   const [unlocked, setUnlocked] = useState(false);
@@ -60,6 +75,15 @@ export function AudioUnlockProvider({ children }: { children: ReactNode }) {
     osc.connect(gain).connect(ctx.destination);
     osc.start();
     osc.stop(ctx.currentTime + 0.01);
+    // iPad Safari also refuses speech that was never started from a tap, so a
+    // spoken line queued after a clip ends ("מי זה היה?") was silently
+    // dropped. An empty utterance inside the gesture unlocks speech too.
+    const synth = window.speechSynthesis;
+    if (synth) {
+      const primer = new SpeechSynthesisUtterance(' ');
+      primer.volume = 0;
+      synth.speak(primer);
+    }
     setUnlocked(true);
   }, [getContext]);
 
@@ -94,13 +118,69 @@ export function AudioUnlockProvider({ children }: { children: ReactNode }) {
     [getContext],
   );
 
+  // Every speak/stop bumps this, so a line still waiting for its turn is
+  // dropped once a newer one (or a stop) has superseded it.
+  const speakSeqRef = useRef(0);
+  // Chrome garbage-collects an utterance nobody references and then never
+  // fires its onend, which would leave the board locked.
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+
+  const speak = useCallback(
+    (text: string, rate = 0.95) =>
+      new Promise<void>((resolve) => {
+        const synth = window.speechSynthesis;
+        if (!synth) {
+          resolve();
+          return;
+        }
+        const seq = ++speakSeqRef.current;
+        noteFeedbackSound(`speech: ${text}`);
+        // Entering a game, the instruction is spoken right after the Start
+        // tap's silent primer. Chrome silently drops an utterance queued in the
+        // same tick as cancel() of a busy synth, and on the first call has no
+        // voices yet — so the instruction only ever played from the speaker
+        // button. Cancel, let the synth settle, and wait for the voice list.
+        const busy = synth.speaking || synth.pending;
+        synth.cancel(); // a stray utterance from a fast teacher tap must not overlap
+        void Promise.all([
+          new Promise((r) => setTimeout(r, busy ? 120 : 0)),
+          waitForVoices(synth),
+        ]).then(() => {
+          if (speakSeqRef.current !== seq) {
+            resolve();
+            return;
+          }
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'he-IL';
+          utterance.rate = rate;
+          const hebrewVoice = synth.getVoices().find((v) => v.lang.startsWith('he'));
+          if (hebrewVoice) utterance.voice = hebrewVoice;
+          const finish = () => {
+            if (utteranceRef.current === utterance) utteranceRef.current = null;
+            resolve();
+          };
+          utterance.onend = finish;
+          utterance.onerror = finish;
+          utteranceRef.current = utterance;
+          synth.speak(utterance);
+        });
+      }),
+    [],
+  );
+
   const play = useCallback(
     async (url: string) => {
       if (!unlocked) unlock();
+      if (isSpeechUrl(url)) {
+        await speak(speechText(url));
+        return;
+      }
       if (isToneUrl(url)) {
+        noteFeedbackSound(url);
         await playTone(decodeURIComponent(url.slice('tone:'.length)));
         return;
       }
+      noteFeedbackSound(url);
       await new Promise<void>((resolve, reject) => {
         const el = new Audio(url);
         const finish = () => {
@@ -113,7 +193,7 @@ export function AudioUnlockProvider({ children }: { children: ReactNode }) {
         void el.play().catch(reject);
       });
     },
-    [unlocked, unlock, playTone],
+    [unlocked, unlock, playTone, speak],
   );
 
   const stop = useCallback(() => {
@@ -123,29 +203,10 @@ export function AudioUnlockProvider({ children }: { children: ReactNode }) {
       current.el.pause();
       current.resolve();
     }
+    speakSeqRef.current += 1;
     window.speechSynthesis?.cancel();
   }, []);
 
-  const speak = useCallback(
-    (text: string, rate = 0.95) =>
-      new Promise<void>((resolve) => {
-        const synth = window.speechSynthesis;
-        if (!synth) {
-          resolve();
-          return;
-        }
-        synth.cancel(); // a stray utterance from a fast teacher tap must not overlap
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'he-IL';
-        utterance.rate = rate;
-        const hebrewVoice = synth.getVoices().find((v) => v.lang.startsWith('he'));
-        if (hebrewVoice) utterance.voice = hebrewVoice;
-        utterance.onend = () => resolve();
-        utterance.onerror = () => resolve();
-        synth.speak(utterance);
-      }),
-    [],
-  );
 
   const value = useMemo<AudioUnlockValue>(
     () => ({ unlocked, unlock, play, speak, stop }),

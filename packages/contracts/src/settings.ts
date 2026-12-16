@@ -54,6 +54,12 @@ export const RateLimitConfigSchema = z.object({
 });
 export type RateLimitConfig = z.infer<typeof RateLimitConfigSchema>;
 
+export const FeedbackWidgetSchema = z.object({
+  /** Shows the floating "הערה" button in the app and the admin. Turn off at launch. */
+  enabled: z.boolean(),
+});
+export type FeedbackWidget = z.infer<typeof FeedbackWidgetSchema>;
+
 export const SETTINGS_REGISTRY = {
   'assessment.concernThreshold': {
     schema: ConcernThresholdSchema,
@@ -91,6 +97,12 @@ export const SETTINGS_REGISTRY = {
     default: { limit: 30, windowMs: 60_000 } satisfies RateLimitConfig,
     label: 'הגבלת חידוש חיבור',
     description: 'כמה בקשות חידוש טוקן מותרות לכתובת IP בחלון הזמן.',
+  },
+  'feedback.widget': {
+    schema: FeedbackWidgetSchema,
+    default: { enabled: true } satisfies FeedbackWidget,
+    label: 'כפתור הערות פיתוח',
+    description: 'מציג כפתור "הערה" בכל מסך, להערות ותמונות בשלב הפיתוח. לכבות לפני העלייה לאוויר.',
   },
 } as const;
 

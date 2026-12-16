@@ -48,6 +48,9 @@ const BASE_FIELD_LABELS: Record<string, string> = {
   correctOptionId: 'מזהה האפשרות הנכונה',
   correctOptionIds: 'מזהי האפשרויות הנכונות',
   color: 'צבע',
+  revealAfterAudio: 'להסתיר את התמונות עד שהצליל נשמע',
+  sequenceCueOptionIds: 'רמז בהשמעה חוזרת: איזו תמונה מהבהבת בכל צליל (לפי הסדר)',
+  validateEachStep: 'לבדוק כל צעד מיד (צליל שגיאה / הצלחה)',
 };
 
 /** Per-plugin field labels, keyed the same way SchemaForm looks hints up: dotted path first, then bare field name. */

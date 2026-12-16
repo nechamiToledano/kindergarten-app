@@ -16,7 +16,8 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "prisma:seed": "tsx prisma/seed.ts",
-    "migrate:assets-to-b2": "tsx prisma/migrate-assets-to-b2.ts"
+    "migrate:assets-to-b2": "tsx prisma/migrate-assets-to-b2.ts",
+    "feedback": "tsx scripts/feedback.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

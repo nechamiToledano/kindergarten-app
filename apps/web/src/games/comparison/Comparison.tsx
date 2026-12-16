@@ -19,7 +19,7 @@ export function Comparison({ config, disabled, onAnswer }: GameComponentProps<Co
   const scaleOf = (value: number) => (sizeCompare && value < Math.max(a.value, b.value) ? 0.45 : 1);
   return (
     <div style={{ display: 'grid', gap: '1.5rem', justifyItems: 'center' }}>
-      <OptionGrid alignItems={sizeCompare ? 'end' : undefined}>
+      <OptionGrid compact gap="clamp(1rem, 3vw, 2rem)" alignItems={sizeCompare ? 'end' : undefined}>
         {config.items.map((item) => (
           <ImageCard
             key={item.id}

@@ -161,6 +161,18 @@ async function main(): Promise<void> {
   });
   if (retired.count) console.log(`Retired ${retired.count} superseded puzzle subdomain(s).`);
 
+  // Subdomains folded into another one at the client's request. Soft-deleted,
+  // so results already recorded against them stay readable.
+  const merged = await prisma.subdomain.updateMany({
+    where: {
+      // צליל פותח שלב א (now the opening demo) and שלב ב סבב שני → one "זיהוי צליל פותח — חיות"
+      id: { in: ['55555555-0006-4006-8006-000000000006', '55555555-0008-4008-8008-000000000008'] },
+      deletedAt: null,
+    },
+    data: { deletedAt: new Date() },
+  });
+  if (merged.count) console.log(`Retired ${merged.count} merged subdomain(s).`);
+
   console.log(
     `Seed complete: ${domainIdBySlug.size} domains, ${subdomainCount} subdomains across ${CONTENT.length} age groups.\n` +
       'Login: teacher@demo.dev / editor@demo.dev  (password123)',

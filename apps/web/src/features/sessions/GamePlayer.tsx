@@ -10,10 +10,11 @@ import type { GameConfig, Rating, RawAnswer } from '@kga/contracts';
 import {
   MAX_ATTEMPTS,
   initialSessionState,
+  previousPhase,
   sessionReducer,
   type SessionState,
 } from '@kga/game-engine';
-import { ConfettiBurst, RatingBar, type RatingValue } from '@kga/ui';
+import { ConfettiBurst, RatingBar, useFeedbackScreen, type RatingValue } from '@kga/ui';
 import { AssetPreloader } from '../../shared/assets/AssetPreloader';
 import { isSpeechUrl, isToneUrl, speechText } from '../../shared/assets/placeholder';
 import { useAudioUnlock } from '../../shared/audio/AudioUnlockProvider';
@@ -56,6 +57,47 @@ function promptAudioSequence(config: GameConfig): string[] {
   return [first, ...rest];
 }
 
+const comparable = (text: string) => text.replace(/[\s.,?!:;׳״"'—–-]/g, '');
+
+/**
+ * The prompt clips minus the ones that only stand in for the spoken
+ * instruction (a `tone:` placeholder, or a `say:` of the instruction text
+ * itself). What is left is the sound the child is being tested on: an animal
+ * cry, a drum, "first blue, then red". It gets its own speaker button.
+ */
+function stimulusSequence(config: GameConfig, childInstruction: string): string[] {
+  const instruction = comparable(childInstruction);
+  return promptAudioSequence(config).filter(
+    (url) => !isToneUrl(url) && !(isSpeechUrl(url) && comparable(speechText(url)) === instruction),
+  );
+}
+
+function SpeakerIcon({ slashed = false }: { slashed?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="speaker-icon">
+      <path d="M4 9.5v5h3.6L13 19V5L7.6 9.5H4z" fill="currentColor" />
+      {slashed ? (
+        <path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+      ) : (
+        <>
+          <path className="speaker-wave speaker-wave-1" d="M16 9.2a4 4 0 010 5.6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+          <path className="speaker-wave speaker-wave-2" d="M18.6 6.6a7.8 7.8 0 010 10.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function NoteIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="speaker-icon">
+      <path d="M9 17.5V6l10-2v11.5" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" fill="none" />
+      <circle cx="6.5" cy="17.5" r="2.5" fill="currentColor" />
+      <circle cx="16.5" cy="15.5" r="2.5" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function GamePlayer({
   subdomain,
   onComplete,
@@ -66,11 +108,13 @@ export function GamePlayer({
   /** Leaves the game for the screen it was opened from. Shown on every phase. */
   onExit?: () => void;
 }) {
-  const exitButton = onExit ? (
-    <button type="button" className="game-back" onClick={onExit} aria-label="חזרה">
-      <span aria-hidden="true">→</span> חזרה
-    </button>
-  ) : null;
+  // A client note left mid-game names the subdomain, not just the session URL.
+  useFeedbackScreen({
+    subdomainId: subdomain.id,
+    subdomainName: subdomain.name,
+    gameType: subdomain.gameConfig.gameType,
+  });
+
   const { config, plugin } = useMemo(() => {
     const cfg = subdomain.gameConfig;
     return { config: cfg, plugin: engineRegistry.get(cfg.gameType) };
@@ -111,59 +155,93 @@ export function GamePlayer({
     } catch {
       /* storage unavailable — the choice just won't persist */
     }
-    if (next) stop();
+    if (next && playingRef.current === 'instruction') window.speechSynthesis?.cancel();
   };
 
-  // Real speech is a better stand-in than an abstract tone for a subdomain
-  // whose human recording hasn't landed yet — speak the instruction text
-  // itself instead of the terse tone seed.
   const playPrompt = useCallback(
     (url: string | null) => {
-      if (!url || mutedRef.current) return Promise.resolve();
+      if (!url) return Promise.resolve();
       if (isSpeechUrl(url)) return speak(speechText(url));
       if (isToneUrl(url)) return speak(subdomain.childInstruction);
-      return play(url);
+      return play(url).catch(() => undefined);
     },
     [play, speak, subdomain.childInstruction],
   );
 
+  // The instruction and the sound being tested are separate: the instruction
+  // is always spoken from its text (and is what mute silences), the stimulus
+  // clips are the test itself and always play.
+  const hasAudio = promptAudioSequence(config).length > 0;
+  const stimulus = useMemo(
+    () => stimulusSequence(config, subdomain.childInstruction),
+    [config, subdomain.childInstruction],
+  );
+
+  // Every start/replay bumps the run id, so a sequence that was cut off by a
+  // newer one stops instead of carrying on with its next clip.
+  const runRef = useRef(0);
+  const [playing, setPlaying] = useState<'instruction' | 'sound' | null>(null);
+  const playingRef = useRef(playing);
+  playingRef.current = playing;
+  const [promptClipsDone, setPromptClipsDone] = useState(0);
+  const [playingClip, setPlayingClip] = useState<number | null>(null);
+  const [soundReplays, setSoundReplays] = useState(0);
+
+  const speakInstruction = useCallback(
+    async (run: number) => {
+      if (runRef.current !== run) return;
+      setPlaying('instruction');
+      await speak(subdomain.childInstruction);
+    },
+    [speak, subdomain.childInstruction],
+  );
+
   // A short silence between chained clips (e.g. drum … bell) so the two
   // sounds read as distinct beats instead of running into each other.
-  const [promptClipsDone, setPromptClipsDone] = useState(0);
-  const playPromptSequence = useCallback(
-    async (urls: string[]) => {
+  const playStimulus = useCallback(
+    async (run: number) => {
       setPromptClipsDone(0);
-      for (const [i, url] of urls.entries()) {
+      for (const [i, url] of stimulus.entries()) {
         if (i > 0) await new Promise((resolve) => setTimeout(resolve, 350));
+        if (runRef.current !== run) return;
+        setPlaying('sound');
+        setPlayingClip(i);
         await playPrompt(url);
+        if (runRef.current !== run) return;
         setPromptClipsDone(i + 1);
       }
+      setPlayingClip(null);
     },
-    [playPrompt],
+    [stimulus, playPrompt],
   );
   const [state, dispatch] = useReducer(sessionReducer, Boolean(demoConfig), initialSessionState);
   const [note, setNote] = useState('');
   const [pendingRating, setPendingRating] = useState<RatingValue | null>(null);
-  const [isPromptPlaying, setIsPromptPlaying] = useState(false);
 
-  // ChildInstruction — play the prompt (after the teacher's Start gesture), then advance.
+  // ChildInstruction — the instruction (unless muted), then the sound being
+  // tested; started by the teacher's Start gesture, then the board unlocks.
   useEffect(() => {
     if (state.phase !== 'ChildInstruction') return;
     let cancelled = false;
-    const urls = promptAudioSequence(config);
+    const run = ++runRef.current;
     const done = () => {
-      if (!cancelled) {
-        setIsPromptPlaying(false);
-        dispatch({ type: 'CHILD_AUDIO_FINISHED' });
-      }
+      if (cancelled) return;
+      if (runRef.current === run) setPlaying(null);
+      dispatch({ type: 'CHILD_AUDIO_FINISHED' });
     };
-    setIsPromptPlaying(true);
-    if (urls.length) playPromptSequence(urls).then(done, done);
-    else done();
+    if (!hasAudio) {
+      done();
+      return;
+    }
+    (async () => {
+      if (!mutedRef.current) await speakInstruction(run);
+      if (stimulus.length) await new Promise((resolve) => setTimeout(resolve, 300));
+      await playStimulus(run);
+    })().then(done, done);
     return () => {
       cancelled = true;
     };
-  }, [state.phase, config, playPromptSequence]);
+  }, [state.phase, hasAudio, stimulus, speakInstruction, playStimulus]);
 
   // Feedback phases tick forward on a timer, each cued by its own sound effect
   // (Spec: "תגובה חזותית עם צליל ... לתשובה נכונה או שגויה").
@@ -209,8 +287,10 @@ export function GamePlayer({
   const handleAnswer = useCallback(
     (value: unknown) => {
       // An answer may arrive while the instruction is still being spoken.
+      runRef.current += 1;
       stop();
-      setIsPromptPlaying(false);
+      setPlaying(null);
+      setPlayingClip(null);
       const outcome = plugin.score(config as never, value);
       dispatch({
         type: 'ANSWER',
@@ -221,6 +301,26 @@ export function GamePlayer({
     },
     [plugin, config, stop],
   );
+
+  // "חזרה" goes one step back inside the game (board → demo → instructions);
+  // it only leaves the game from the instructions screen or once it is scored.
+  const back = () => {
+    if (previousPhase(state)) {
+      runRef.current += 1;
+      stop();
+      setPlaying(null);
+      setPlayingClip(null);
+      dispatch({ type: 'BACK' });
+    } else {
+      onExit?.();
+    }
+  };
+  const exitButton =
+    onExit || previousPhase(state) ? (
+      <button type="button" className="game-back" onClick={back} aria-label="חזרה">
+        <span aria-hidden="true">→</span> חזרה
+      </button>
+    ) : null;
 
   const start = () => {
     unlock();
@@ -297,16 +397,23 @@ export function GamePlayer({
       case 'ChildInstruction':
       case 'Playing': {
         const listening = state.phase === 'ChildInstruction';
-        const hasAudio = promptAudioSequence(config).length > 0;
-        const replay = () => {
-          const urls = promptAudioSequence(config);
-          if (!urls.length) return;
-          mutedRef.current = false;
-          setMuted(false);
-          try { localStorage.setItem('kga.instructionMuted', '0'); } catch { /* ignore */ }
+        // Both replays cut off whatever is playing and start at once: a tap on
+        // a speaker always does what it shows, never toggles something else.
+        const replayInstruction = () => {
+          const run = ++runRef.current;
           stop();
-          setIsPromptPlaying(true);
-          void playPromptSequence(urls).finally(() => setIsPromptPlaying(false));
+          setPlayingClip(null);
+          void speakInstruction(run).finally(() => {
+            if (runRef.current === run) setPlaying(null);
+          });
+        };
+        const replaySound = () => {
+          const run = ++runRef.current;
+          stop();
+          setSoundReplays((n) => n + 1);
+          void playStimulus(run).finally(() => {
+            if (runRef.current === run) setPlaying(null);
+          });
         };
         return (
           <main className="game-screen game-screen-centered">
@@ -321,31 +428,59 @@ export function GamePlayer({
             <div className="game-instruction-corner">
               <div className="game-instruction-pill">{subdomain.childInstruction}</div>
               {hasAudio && (
-                // One speaker button: tap while it is speaking to silence it, tap
-                // otherwise to hear the instruction again.
-                <button
-                  type="button"
-                  className={`speaker-btn ${isPromptPlaying ? 'is-playing' : ''} ${muted && !isPromptPlaying ? 'is-muted' : ''}`}
-                  onClick={isPromptPlaying ? toggleMuted : replay}
-                  aria-label={isPromptPlaying ? 'השתקת ההוראה' : 'שמיעת ההוראה'}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true" className="speaker-icon">
-                    <path d="M4 9.5v5h3.6L13 19V5L7.6 9.5H4z" fill="currentColor" />
-                    {muted && !isPromptPlaying ? (
-                      <path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
-                    ) : (
-                      <>
-                        <path className="speaker-wave speaker-wave-1" d="M16 9.2a4 4 0 010 5.6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
-                        <path className="speaker-wave speaker-wave-2" d="M18.6 6.6a7.8 7.8 0 010 10.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
-                      </>
-                    )}
-                  </svg>
-                </button>
+                <div className="speaker-group">
+                  <button
+                    type="button"
+                    className={`speaker-btn ${playing === 'instruction' ? 'is-playing' : ''}`}
+                    onClick={replayInstruction}
+                    aria-label="שמיעת ההוראה שוב"
+                    title="שמיעת ההוראה שוב"
+                  >
+                    <SpeakerIcon />
+                  </button>
+                  {stimulus.length > 0 && (
+                    <button
+                      type="button"
+                      className={`speaker-btn speaker-btn-sound ${playing === 'sound' ? 'is-playing' : ''}`}
+                      onClick={replaySound}
+                      aria-label="שמיעת הצליל שוב"
+                      title="שמיעת הצליל שוב"
+                    >
+                      <NoteIcon />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className={`speaker-btn speaker-btn-mute ${muted ? 'is-muted' : ''}`}
+                    onClick={toggleMuted}
+                    aria-pressed={muted}
+                    aria-label={muted ? 'הפעלת הקראת ההוראות' : 'השתקת הקראת ההוראות'}
+                    title={muted ? 'הפעלת הקראת ההוראות' : 'השתקת הקראת ההוראות'}
+                  >
+                    <SpeakerIcon slashed />
+                  </button>
+                  {/* The mute choice persists across games and reloads, so a
+                      single stray tap silently stopped every instruction. */}
+                  {muted && (
+                    <button type="button" className="speaker-muted-note" onClick={toggleMuted}>
+                      ההקראה מושתקת · לחצו להפעלה
+                    </button>
+                  )}
+                </div>
               )}
             </div>
             <div className="game-play-card">
               <AssetPreloader assets={assets}>
-                <Component config={config as never} disabled={false} instructionPlaying={listening} attempt={state.attempts} promptClipsDone={promptClipsDone} onAnswer={handleAnswer} />
+                <Component
+                  config={config as never}
+                  disabled={false}
+                  instructionPlaying={listening}
+                  attempt={state.attempts}
+                  promptClipsDone={promptClipsDone}
+                  playingClip={playing === 'sound' ? playingClip : null}
+                  soundReplays={soundReplays}
+                  onAnswer={handleAnswer}
+                />
               </AssetPreloader>
             </div>
           </main>

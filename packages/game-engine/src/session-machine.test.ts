@@ -89,4 +89,27 @@ describe('sessionReducer', () => {
     ]);
     expect(s.rating).toBeNull();
   });
+
+  it('BACK steps one phase back and keeps the answers already given', () => {
+    const wrongOnce = run([
+      { type: 'START' },
+      { type: 'CHILD_AUDIO_FINISHED' },
+      { type: 'ANSWER', correct: false, value: 'b', at: '2026-01-01T09:00:00.000Z' },
+      { type: 'CONTINUE_AFTER_WRONG' },
+    ]);
+    const back = sessionReducer(wrongOnce, { type: 'BACK' });
+    expect(back.phase).toBe('TeacherInstruction');
+    expect(back.attempts).toBe(1);
+    expect(back.rawAnswers).toHaveLength(1);
+
+    const withDemo = [{ type: 'START' as const }, { type: 'DEMO_DONE' as const }].reduce(sessionReducer, initialSessionState(true));
+    expect(sessionReducer(withDemo, { type: 'BACK' }).phase).toBe('Demo');
+    expect(sessionReducer({ ...withDemo, phase: 'Demo' }, { type: 'BACK' }).phase).toBe('TeacherInstruction');
+  });
+
+  it('BACK does nothing before the game starts or once it is scored', () => {
+    expect(sessionReducer(initialSessionState(), { type: 'BACK' }).phase).toBe('TeacherInstruction');
+    const scored = { ...initialSessionState(), phase: 'RatingSuccess' as const };
+    expect(sessionReducer(scored, { type: 'BACK' }).phase).toBe('RatingSuccess');
+  });
 });

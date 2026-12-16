@@ -186,6 +186,28 @@ export const UsersGroupIcon = (p: IconProps) => (
   </svg>
 );
 
+export const CommentIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z" />
+    <path d="M8.5 8.5h7M8.5 12h4.5" />
+  </svg>
+);
+
+export const CrosshairIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="7" />
+    <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+  </svg>
+);
+
+export const ImageIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <rect x="3" y="4" width="18" height="16" rx="2.5" />
+    <circle cx="9" cy="10" r="1.8" />
+    <path d="m21 16-5-5-9 9" />
+  </svg>
+);
+
 /** Domain glyphs, keyed by the `icon` slug stored on the Domain row. */
 const DOMAIN_GLYPHS: Record<string, (p: IconProps) => React.ReactElement> = {
   'audio-lines': (p) => (

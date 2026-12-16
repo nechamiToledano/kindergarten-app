@@ -201,10 +201,11 @@ const phono4to5: DomainSpec = {
       id: '55555555-0004-4004-8004-000000000004',
       name: 'התאמת צליל פותח לאות',
       teacherInstruction: 'הַנִּיחִי שהילד/ה יגרור/תגרור כל תמונה אל האות שֶׁבָּהּ מתחיל שְׁמָהּ.',
-      childInstruction: 'הקישו על תמונה למעלה, ואז הקישו על האות שבה היא מתחילה.',
+      childInstruction: 'גררו כל תמונה אל האות שבה היא מתחילה.',
       config: {
         gameType: 'DRAG_MATCH',
         promptAudioUrl: audio('התאמת-אות-פותחת'),
+        validateEachStep: true,
         pairs: [
           { sourceId: 'house', sourceImageUrl: '/assets/object-house.png', targetId: 'bet', targetImageUrl: '/assets/letter-bet.svg' },
           { sourceId: 'camel', sourceImageUrl: '/assets/animal-camel.png', targetId: 'gimel', targetImageUrl: '/assets/letter-gimel.svg' },
@@ -229,31 +230,37 @@ const phono4to5: DomainSpec = {
       },
     },
     {
-      id: '55555555-0006-4006-8006-000000000006',
-      name: 'צליל פותח — זיהוי מתוך תמונות הגן (שלב א)',
-      teacherInstruction:
-        'פעילות במוחש עם תמונות אמיתיות מהגן. הַצִּיגִי שתי תמונות של ילדים מהגן, אִמְרִי את הצליל הפותח של שֵׁם אחד מהם, ובַקְּשִׁי מהילד/ה להצביע על התמונה הנכונה.',
-      childInstruction: 'הקשיבו לצליל שהגננת אומרת, והצביעו על התמונה הנכונה.',
-      config: {
-        gameType: 'MANUAL_OBSERVATION',
-        observationPrompt: 'הילד/ה מצביע/ה על התמונה הנכונה לפי הצליל הפותח שנאמר.',
-      },
-    },
-    {
       id: '55555555-0007-4007-8007-000000000007',
-      name: 'צליל פותח — פרה, חמור, ג׳ירפה (שלב ב)',
+      name: 'זיהוי צליל פותח — חיות',
       teacherInstruction:
-        'אִמְרִי את שמות שלוש החיות בלי להדגיש צליל, ואז אִמְרִי רק את הצליל הפותח של אחת מהן. בַּקְּשִׁי מהילד/ה להצביע על החיה המתאימה. בכל לחיצה נכונה, השמיעי את שם החיה שוב בהדגשה על הצליל הפותח (למשל "פ-פ-פ-פרה") — זה מה שמלמד את הילד/ה לבודד את הצליל.',
+        'פתיחה (דוגמה במוחש): הַשְׁמִיעִי את הצליל הפותח של שם של אחד הילדים בקבוצה ושַׁאֲלִי "מי מתחיל ב...?" — הילדים מצביעים על הילד/ה המתאים/ה. אחר כך במשחק: המערכת אומרת את שמות החיות (פרה, כלב, ברווז) בלי הדגשה, ואז משמיעה רק את הצליל הפותח. הילד/ה מצביע/ה על החיה המתאימה. בלחיצה נכונה נשמע שם החיה בהדגשה על הצליל הפותח ("פְּ-פְּ-פְּרה").',
       childInstruction: 'איזו חיה מתחילה בצליל ששמעתם?',
       config: {
         gameType: 'MULTI_IMAGE_CHOICE',
-        promptAudioUrl: audio('צליל-פותח-פרה-חמור-גירפה'),
+        promptAudioUrl: say('פרה, כלב, ברווז.'),
+        sequenceAudioUrls: [say('פְּ... פְּ... פְּ')],
         options: [
-          { id: 'cow', imageUrl: '/assets/object-cow.png', label: 'פרה', feedbackAudioUrl: audio('פ-פ-פ-פרה') },
-          { id: 'donkey', imageUrl: '/assets/animal-donkey.png', label: 'חמור', feedbackAudioUrl: audio('ח-ח-ח-חמור') },
-          { id: 'giraffe', imageUrl: '/assets/animal-giraffe.png', label: 'ג׳ירפה', feedbackAudioUrl: audio('ג-ג-ג-גירפה') },
+          { id: 'cow', imageUrl: '/assets/object-cow.png', label: 'פרה', feedbackAudioUrl: say('פְּ... פְּ... פָּרָה') },
+          { id: 'dog', imageUrl: '/assets/object-dog.png', label: 'כלב', feedbackAudioUrl: say('כְּ... כְּ... כֶּלֶב') },
+          { id: 'duck', imageUrl: '/assets/object-duck.png', label: 'ברווז', feedbackAudioUrl: say('בְּ... בְּ... בַּרְוָז') },
         ],
         correctOptionIds: ['cow'],
+      },
+    },
+    {
+      id: '55555555-0009-4009-8009-000000000009',
+      name: 'מילה קצרה וארוכה',
+      teacherInstruction:
+        'הסבירי לילד/ה: מילה ארוכה היא כמו רכבת ארוכה, ומילה קצרה היא כמו אוטו. המערכת אומרת מילה ("אֲבַטִּיחַ"), והילד/ה מקיש/ה על הרכבת אם המילה ארוכה, או על האוטו אם היא קצרה. אפשר להמשיך בעל-פה: "תן לי מילה קצרה, מילה ארוכה".',
+      childInstruction: 'הקשיבו למילה. אם היא ארוכה הקישו על הרכבת, ואם קצרה הקישו על האוטו.',
+      config: {
+        gameType: 'BINARY_IMAGE_CHOICE',
+        promptAudioUrl: say('אֲבַטִּיחַ'),
+        options: [
+          { id: 'train', imageUrl: '/assets/object-train.png', label: 'רכבת — מילה ארוכה' },
+          { id: 'car', imageUrl: '/assets/car-a.png', label: 'אוטו — מילה קצרה' },
+        ],
+        correctOptionId: 'train',
       },
     },
   ],
@@ -290,7 +297,7 @@ const AGE_3_4: AgeGroupContent = {
           id: uuid('a3210000', 1),
           name: 'זיהוי צלילים — חלק א',
           teacherInstruction:
-            'המסך נשאר אותו מסך: קודם נשמע קול של בעל חיים (מוווו). אחרי רגע מופיעות שתי התמונות (פרה וברווז), והקול שואל "מי זה היה?", והילד/ה בוחר/ת. כשצריך לחזור: שוב אותו סדר — הקול מושמע, התמונה מוצגת ונעלמת. בניסיון האחרון, אם הילד/ה לא יודע/ת, הקול מושמע והתמונות נשארות על המסך (לא נעלמות) והילד/ה בוחר/ת.',
+            'קודם נשמע קול של בעל חיים (מוווו). ואחרי רגע יופיעו  שתי התמונות (פרה וברווז), והקול שואל "מי זה היה?", והילד/ה בוחר/ת. \nכשצריך לחזור: שוב אותו סדר — הקול מושמע, התמונה מוצגת ונעלמת. \nבניסיון האחרון, אם הילד/ה לא יודע/ת, הקול מושמע והתמונות נשארות על המסך (לא נעלמות) והילד/ה בוחר/ת.',
           childInstruction: 'בוא נקשיב לקול.',
           config: {
             gameType: 'BINARY_IMAGE_CHOICE',
@@ -308,7 +315,7 @@ const AGE_3_4: AgeGroupContent = {
           id: uuid('a3210000', 2),
           name: 'זיהוי צלילים — חלק ב',
           teacherInstruction:
-            'על המסך תמונה של בעל חיים (פרה / ברווז) ושני רמקולים, כל אחד משמיע צליל אחר (למשל כלב וחתול). הילד/ה מקשיב/ה לקול, ורק כששומע/ת את הקול שמתאים לתמונה — לוחץ/ת עליה. בשלב הראשון: "בוא נקשיב לקול" ואז שואלים "זה מתאים?", ואם מתאים — מצביעים על התמונה.',
+            'על המסך תמונה של בעל חיים (פרה / ברווז) ושני רמקולים, כל אחד משמיע צליל אחר . \nהילד/ה מקשיב/ה לקול, ורק כששומע/ת את הקול שמתאים לתמונה — לוחץ/ת עליה. \nבשלב הראשון: "בוא נקשיב לקול" ואז שואלים "זה מתאים?", ואם מתאים — מצביעים על התמונה.',
           childInstruction: 'בוא נקשיב לקול. זה מתאים לתמונה?',
           config: {
             gameType: 'SOUND_PICK',
@@ -331,6 +338,7 @@ const AGE_3_4: AgeGroupContent = {
             gameType: 'BINARY_IMAGE_CHOICE',
             promptAudioUrl: '/assets/audio/sfx-cow.mp3',
             sequenceAudioUrls: ['/assets/audio/sfx-dog.mp3'],
+            sequenceCueOptionIds: ['cow', 'dog'],
             options: [
               { id: 'cow', imageUrl: '/assets/object-cow.png', label: 'פרה' },
               { id: 'dog', imageUrl: '/assets/object-dog.png', label: 'כלב' },
@@ -577,17 +585,17 @@ const AGE_4_5: AgeGroupContent = {
           id: uuid('a4210000', 2),
           name: 'זיכרון סדר צלילים — שני בעלי חיים',
           teacherInstruction:
-            'הַשְׁמִיעִי קול של כלב ואז קול של חתול. בַּקְּשִׁי מהילד/ה להקיש על בעלי החיים לפי הסדר ששמע/ה — קודם כלב, ואז חתול.',
+            'הַשְׁמִיעִי קול של כלב ואז קול של פרה. בַּקְּשִׁי מהילד/ה להקיש על בעלי החיים לפי הסדר ששמע/ה — קודם כלב, ואז פרה.',
           childInstruction: 'איזה בעל חיים שמעתם קודם, ומי אחר כך? הקישו לפי הסדר.',
           config: {
             gameType: 'SEQUENTIAL_TAP',
             promptAudioUrl: '/assets/audio/sfx-dog.mp3',
-            sequenceAudioUrls: ['/assets/audio/sfx-cat.mp3'],
+            sequenceAudioUrls: ['/assets/audio/sfx-cow.mp3'],
             pads: [
               { id: 'dog', color: '#b23a3a', label: 'כלב', imageUrl: '/assets/object-dog.png' },
-              { id: 'cat', color: '#3e6e8e', label: 'חתול', imageUrl: '/assets/animal-cat.png' },
+              { id: 'cow', color: '#3e6e8e', label: 'פרה', imageUrl: '/assets/object-cow.png' },
             ],
-            correctSequence: ['dog', 'cat'],
+            correctSequence: ['dog', 'cow'],
           },
         },
         {
@@ -598,7 +606,7 @@ const AGE_4_5: AgeGroupContent = {
           childInstruction: 'הקישו על הצבעים לפי הסדר ששמעתם.',
           config: {
             gameType: 'SEQUENTIAL_TAP',
-            promptAudioUrl: audio('רצף-צבעים-כחול-אדום'),
+            promptAudioUrl: say('קודם כחול, ואחר כך אדום.'),
             validateEachStep: true,
             pads: [
               { id: 'red', color: '#ef4444', label: 'אדום' },
@@ -615,7 +623,7 @@ const AGE_4_5: AgeGroupContent = {
           childInstruction: 'הקישו על הצבעים לפי הסדר ששמעתם.',
           config: {
             gameType: 'SEQUENTIAL_TAP',
-            promptAudioUrl: audio('רצף-צבעים-כחול-אדום-ירוק'),
+            promptAudioUrl: say('כחול, אדום, ירוק.'),
             validateEachStep: true,
             pads: [
               { id: 'red', color: '#ef4444', label: 'אדום' },
@@ -691,17 +699,83 @@ const AGE_4_5: AgeGroupContent = {
           id: uuid('a4310000', 4),
           name: 'יוצא דופן',
           teacherInstruction:
-            'הַצִּיגִי שלוש מכוניות; שתיים זהות ואחת שונה בצבע. בַּקְּשִׁי מהילד/ה להקיש על המכונית השונה.',
-          childInstruction: 'איזו מכונית שונה מהאחרות?',
+            'על המסך שלושה תפוחים: שניים ירוקים ואחד אדום. שַׁאֲלִי "מה יוצא דופן?", ואם צריך עוד עזרה "מה לא אותו דבר?". הילד/ה מקיש/ה על התפוח השונה.',
+          childInstruction: 'מה יוצא דופן? הקישו על מה שלא אותו דבר.',
           config: {
             gameType: 'PATTERN_COPY',
-            promptAudioUrl: audio('יוצא-דופן-מכוניות'),
+            promptAudioUrl: say('מה יוצא דופן? הקישו על מה שלא אותו דבר.'),
             options: [
-              { id: 'car-a', imageUrl: '/assets/car-a.png', label: 'מכונית' },
-              { id: 'car-b', imageUrl: '/assets/car-b.png', label: 'מכונית' },
-              { id: 'car-c', imageUrl: '/assets/car-c.png', label: 'מכונית' },
+              { id: 'green-a', imageUrl: '/assets/client/odd-apple-green-a.png', label: 'תפוח ירוק' },
+              { id: 'red', imageUrl: '/assets/client/odd-apple-red.png', label: 'תפוח אדום' },
+              { id: 'green-b', imageUrl: '/assets/client/odd-apple-green-b.png', label: 'תפוח ירוק' },
             ],
-            oddOneOutId: 'car-c',
+            oddOneOutId: 'red',
+          },
+        },
+        {
+          id: uuid('a4310000', 5),
+          name: 'זיהוי צבעים',
+          teacherInstruction:
+            'על המסך ארבעה צבעים. המערכת מבקשת "תראו לי את הצבע הכחול" והילד/ה מקיש/ה. את השיום ("איזה צבע זה?") בודקים ב"שיום צבעים וצורות".',
+          childInstruction: 'תראו לי את הצבע הכחול.',
+          config: {
+            gameType: 'MULTI_IMAGE_CHOICE',
+            promptAudioUrl: say('תראו לי את הצבע הכחול.'),
+            options: [
+              { id: 'red', imageUrl: '/assets/client/color-red.svg', label: 'אדום' },
+              { id: 'yellow', imageUrl: '/assets/client/color-yellow.svg', label: 'צהוב' },
+              { id: 'blue', imageUrl: '/assets/client/color-blue.svg', label: 'כחול' },
+              { id: 'green', imageUrl: '/assets/client/color-green.svg', label: 'ירוק' },
+            ],
+            correctOptionIds: ['blue'],
+          },
+        },
+        {
+          id: uuid('a4310000', 6),
+          name: 'זיהוי צורות',
+          teacherInstruction:
+            'על המסך עיגול, ריבוע ומשולש באותו צבע. המערכת מבקשת "תראו לי את המשולש" והילד/ה מקיש/ה.',
+          childInstruction: 'תראו לי את המשולש.',
+          config: {
+            gameType: 'MULTI_IMAGE_CHOICE',
+            promptAudioUrl: say('תראו לי את המשולש.'),
+            options: [
+              { id: 'square', imageUrl: '/assets/client/shape-square.svg', label: 'ריבוע' },
+              { id: 'triangle', imageUrl: '/assets/client/shape-triangle.svg', label: 'משולש' },
+              { id: 'circle', imageUrl: '/assets/client/shape-circle.svg', label: 'עיגול' },
+            ],
+            correctOptionIds: ['triangle'],
+          },
+        },
+        {
+          id: uuid('a4310000', 7),
+          name: 'שיום צבעים וצורות',
+          teacherInstruction:
+            'הַצְבִּיעִי על צבעים וצורות (בדף הצבעים והצורות או בחפצים בגן) ושַׁאֲלִי "איזה צבע זה?", "איזו צורה זו?". דַּרְגִי לפי השיום של הילד/ה.',
+          childInstruction: 'איזה צבע זה? איזו צורה זו?',
+          config: {
+            gameType: 'MANUAL_OBSERVATION',
+            observationPrompt: 'הילד/ה מְשַׁיֵּם/ת צבעי יסוד וצורות בסיסיות (עיגול, ריבוע, משולש).',
+          },
+        },
+        {
+          id: uuid('a4310000', 8),
+          name: 'העתקת דגם',
+          teacherInstruction:
+            'למעלה דגם של שלושה צבעים בתוך מסגרת. הילד/ה בונה מתחת אותו דבר בדיוק, לפי הסדר, בהקשה על הצבעים. אפשר לנקות ולבנות מחדש לפני האישור. אפשר גם במוחש, במשחקים כמו "חוליה בשורה".',
+          childInstruction: 'בנו אותו דבר כמו הדגם.',
+          config: {
+            gameType: 'PATTERN_SEQUENCE',
+            promptAudioUrl: say('בנו אותו דבר כמו הדגם.'),
+            copyModel: true,
+            palette: [
+              { id: 'red', color: '#e53935', label: 'אדום' },
+              { id: 'yellow', color: '#fdd835', label: 'צהוב' },
+              { id: 'blue', color: '#1e88e5', label: 'כחול' },
+            ],
+            prefix: ['blue', 'red', 'yellow'],
+            blankCount: 3,
+            correctContinuation: ['blue', 'red', 'yellow'],
           },
         },
       ],
@@ -744,19 +818,18 @@ const AGE_4_5: AgeGroupContent = {
         },
         {
           id: uuid('a4410000', 3),
-          name: 'התאמה חד-חד-ערכית — עגלת סופר',
+          name: 'התאמה חד-חד-ערכית — תפוחים וסלסלות',
           teacherInstruction:
-            'בַּקְּשִׁי מהילד/ה לגרור כל מוצר לתוך אחת מארבע העגלות, מוצר אחד לכל עגלה — אין עגלה "נכונה" ספציפית לכל מוצר, כל שיוך של מוצר אחד לכל עגלה תקין.',
-          childInstruction: 'הקישו על מוצר למעלה, ואז הקישו על עגלה ריקה למטה — מוצר אחד לכל עגלה.',
+            'הילד/ה גורר/ת תפוח אחד לכל סלסלה. אין סלסלה "נכונה" לכל תפוח; כל חלוקה של תפוח אחד בכל סלסלה תקינה. אפשר גם במוחש: ביסלי אחד לכל ילד, כף אחת בכל כוס.',
+          childInstruction: 'שימו תפוח אחד בכל סלסלה.',
           config: {
             gameType: 'DRAG_MATCH',
-            promptAudioUrl: audio('עגלת-סופר'),
+            promptAudioUrl: say('שימו תפוח אחד בכל סלסלה.'),
             matchMode: 'BIJECTION',
             pairs: [
-              { sourceId: 'milk', sourceImageUrl: '/assets/food-milk.png', targetId: 'cart-1', targetImageUrl: '/assets/food-cart.png' },
-              { sourceId: 'bread', sourceImageUrl: '/assets/food-bread.png', targetId: 'cart-2', targetImageUrl: '/assets/food-cart.png' },
-              { sourceId: 'eggs', sourceImageUrl: '/assets/food-eggs.png', targetId: 'cart-3', targetImageUrl: '/assets/food-cart.png' },
-              { sourceId: 'apple', sourceImageUrl: '/assets/object-apple.png', targetId: 'cart-4', targetImageUrl: '/assets/food-cart.png' },
+              { sourceId: 'apple-1', sourceImageUrl: '/assets/client/match-apple.png', targetId: 'basket-1', targetImageUrl: '/assets/client/match-basket.png' },
+              { sourceId: 'apple-2', sourceImageUrl: '/assets/client/match-apple.png', targetId: 'basket-2', targetImageUrl: '/assets/client/match-basket.png' },
+              { sourceId: 'apple-3', sourceImageUrl: '/assets/client/match-apple.png', targetId: 'basket-3', targetImageUrl: '/assets/client/match-basket.png' },
             ],
           },
         },
@@ -769,6 +842,331 @@ const AGE_4_5: AgeGroupContent = {
           config: {
             gameType: 'MANUAL_OBSERVATION',
             observationPrompt: 'הילד/ה מונה עד 5 עצמים בהתאמה חד-חד-ערכית, גם בתפזורת.',
+          },
+        },
+        {
+          id: uuid('a4410000', 5),
+          name: 'הרבה וקצת',
+          teacherInstruction:
+            'הַצִּיגִי את שני הכרטיסים (קערה עם הרבה וקערה עם קצת). שַׁאֲלִי "איפה יש הרבה?" והילד/ה מצביע/ה. אפשר להמשיך במוחש: שתי סלסלות ופונפונים, "שים בסלסלה הזאת קצת ובזאת הרבה".',
+          childInstruction: 'איפה יש הרבה?',
+          config: {
+            gameType: 'BINARY_IMAGE_CHOICE',
+            promptAudioUrl: say('איפה יש הרבה?'),
+            options: [
+              { id: 'few', imageUrl: '/assets/client/math-few.png', label: 'קצת' },
+              { id: 'lots', imageUrl: '/assets/client/math-lots.png', label: 'הרבה' },
+            ],
+            correctOptionId: 'lots',
+          },
+        },
+        {
+          id: uuid('a4410000', 6),
+          name: 'התאמה חד-רב-ערכית — גלידות',
+          teacherInstruction:
+            'הילד/ה גורר/ת שתי גלידות לכל ילד/ה: שתיים לבן ושתיים לבת. אפשר גם במוחש עם תפוחים וסלסלות (שני תפוחים בכל סלסלה).',
+          childInstruction: 'תנו לכל ילד שתי גלידות.',
+          config: {
+            gameType: 'DRAG_MATCH',
+            promptAudioUrl: say('תנו לכל ילד שתי גלידות.'),
+            matchMode: 'BIJECTION',
+            maxPerTarget: 2,
+            pairs: [
+              { sourceId: 'icecream-1', sourceImageUrl: '/assets/client/match-icecream.png', targetId: 'boy', targetImageUrl: '/assets/client/match-boy.png' },
+              { sourceId: 'icecream-2', sourceImageUrl: '/assets/client/match-icecream.png', targetId: 'boy', targetImageUrl: '/assets/client/match-boy.png' },
+              { sourceId: 'icecream-3', sourceImageUrl: '/assets/client/match-icecream.png', targetId: 'girl', targetImageUrl: '/assets/client/match-girl.png' },
+              { sourceId: 'icecream-4', sourceImageUrl: '/assets/client/match-icecream.png', targetId: 'girl', targetImageUrl: '/assets/client/match-girl.png' },
+            ],
+          },
+        },
+        {
+          id: uuid('a4410000', 7),
+          name: 'זיהוי ספרות 1–5',
+          teacherInstruction:
+            'על המסך הספרות 1 עד 5. המערכת מבקשת "איפה הספרה שלוש?" והילד/ה מקיש/ה. אפשר להמשיך עם כרטיסי המספרים: "איזה מספר זה?".',
+          childInstruction: 'איפה הספרה שלוש?',
+          config: {
+            gameType: 'MULTI_IMAGE_CHOICE',
+            promptAudioUrl: say('איפה הספרה שלוש?'),
+            options: [
+              { id: 'n4', imageUrl: '/assets/number-4.png', label: '4' },
+              { id: 'n1', imageUrl: '/assets/number-1.png', label: '1' },
+              { id: 'n3', imageUrl: '/assets/number-3.png', label: '3' },
+              { id: 'n5', imageUrl: '/assets/number-5.png', label: '5' },
+              { id: 'n2', imageUrl: '/assets/number-2.png', label: '2' },
+            ],
+            correctOptionIds: ['n3'],
+          },
+        },
+        {
+          id: uuid('a4410000', 8),
+          name: 'מספר סידורי',
+          teacherInstruction:
+            'על המסך הספרות 1 עד 5 מעורבבות. הילד/ה מקיש/ה עליהן לפי הסדר, מאחת עד חמש, ואומר/ת כל מספר בקול. אפשר גם במוחש: להדביק מדבקות לפי הסדר, או להצביע על ציר המספרים.',
+          childInstruction: 'הקישו על המספרים לפי הסדר, מאחת עד חמש.',
+          config: {
+            gameType: 'SEQUENTIAL_TAP',
+            promptAudioUrl: say('הקישו על המספרים לפי הסדר, מאחת עד חמש.'),
+            pads: [
+              { id: 'n3', color: '#ffffff', label: '3', imageUrl: '/assets/number-3.png' },
+              { id: 'n5', color: '#ffffff', label: '5', imageUrl: '/assets/number-5.png' },
+              { id: 'n1', color: '#ffffff', label: '1', imageUrl: '/assets/number-1.png' },
+              { id: 'n4', color: '#ffffff', label: '4', imageUrl: '/assets/number-4.png' },
+              { id: 'n2', color: '#ffffff', label: '2', imageUrl: '/assets/number-2.png' },
+            ],
+            correctSequence: ['n1', 'n2', 'n3', 'n4', 'n5'],
+          },
+        },
+        {
+          id: uuid('a4410000', 9),
+          name: 'שלם וחצי',
+          teacherInstruction:
+            'על המסך תפוח שלם וחצי תפוח. המערכת מבקשת "תראו לי חצי תפוח". אפשר להמשיך עם התפוז: "תראו לי תפוז שלם".',
+          childInstruction: 'תראו לי חצי תפוח.',
+          config: {
+            gameType: 'BINARY_IMAGE_CHOICE',
+            promptAudioUrl: say('תראו לי חצי תפוח.'),
+            options: [
+              { id: 'whole', imageUrl: '/assets/client/whole-apple.png', label: 'תפוח שלם' },
+              { id: 'half', imageUrl: '/assets/client/half-apple.png', label: 'חצי תפוח' },
+            ],
+            correctOptionId: 'half',
+          },
+        },
+        {
+          id: uuid('a4410000', 10),
+          name: 'ספירה בדפיקות',
+          teacherInstruction:
+            'יד על המסך דופקת 3 פעמים, והילד/ה דופק/ת אחריה אותו מספר פעמים, על המסך או על השולחן, תוך ספירה בקול. אפשר גם לספור יחד תוך מחיאות כף, או לשיר את שיר המספרים. האפליקציה לא שומעת דפיקות על השולחן, ולכן דַּרְגִי אַתְּ בסוף.',
+          childInstruction: 'הקשיבו כמה פעמים היד דפקה, ואז דפקו גם אתם וספרו בקול.',
+          config: {
+            gameType: 'KNOCK_ECHO',
+            promptAudioUrl: audio('דפיקות-שלוש-4-5'),
+            knockCount: 3,
+          },
+        },
+      ],
+    },
+    {
+      id: uuid('a4500000', 0),
+      name: 'שפה ואוצר מילים',
+      orderIndex: 4,
+      subdomains: [
+        {
+          id: uuid('a4510000', 1),
+          name: 'אוצר מילים — זיהוי (א)',
+          teacherInstruction:
+            'על המסך חמש תמונות של חפצים מוכרים. המערכת מבקשת "תראו לי את הבננה" והילד/ה מצביע/ה. כאן בודקים זיהוי (הבנה); את השיום בודקים ב"אוצר מילים — שיום".',
+          childInstruction: 'תראו לי את הבננה.',
+          config: {
+            gameType: 'MULTI_IMAGE_CHOICE',
+            promptAudioUrl: say('תראו לי את הבננה.'),
+            options: [
+              { id: 'bike', imageUrl: '/assets/client/vocab-bike.png', label: 'אופניים' },
+              { id: 'doll', imageUrl: '/assets/client/vocab-doll.png', label: 'בובה' },
+              { id: 'banana', imageUrl: '/assets/client/vocab-banana.png', label: 'בננה' },
+              { id: 'apple', imageUrl: '/assets/client/vocab-apple.png', label: 'תפוח' },
+              { id: 'tree', imageUrl: '/assets/client/vocab-tree.png', label: 'עץ' },
+            ],
+            correctOptionIds: ['banana'],
+          },
+        },
+        {
+          id: uuid('a4510000', 2),
+          name: 'אוצר מילים — זיהוי (ב)',
+          teacherInstruction:
+            'על המסך שש תמונות של חפצים מוכרים. המערכת מבקשת "תראו לי את הכף" והילד/ה מצביע/ה.',
+          childInstruction: 'תראו לי את הכף.',
+          config: {
+            gameType: 'MULTI_IMAGE_CHOICE',
+            promptAudioUrl: say('תראו לי את הכף.'),
+            options: [
+              { id: 'shoes', imageUrl: '/assets/client/vocab-shoes.png', label: 'נעליים' },
+              { id: 'teddy', imageUrl: '/assets/client/vocab-teddy.png', label: 'דובי' },
+              { id: 'balloon', imageUrl: '/assets/client/vocab-balloon.png', label: 'בלון' },
+              { id: 'spoon', imageUrl: '/assets/client/vocab-spoon.png', label: 'כף' },
+              { id: 'ball', imageUrl: '/assets/client/vocab-ball.png', label: 'כדור' },
+              { id: 'chair', imageUrl: '/assets/client/vocab-chair.png', label: 'כיסא' },
+            ],
+            correctOptionIds: ['spoon'],
+          },
+        },
+        {
+          id: uuid('a4510000', 3),
+          name: 'אוצר מילים — שיום',
+          teacherInstruction:
+            'הַרְאִי לילד/ה תמונות של חפצים מוכרים (אופניים, בובה, בננה, תפוח, עץ, נעליים, דובי, בלון, כף, כדור, כיסא) ושַׁאֲלִי "מה זה?". דַּרְגִי לפי מספר החפצים שהילד/ה שִׁיֵּם/שִׁיְּמָה נכון.',
+          childInstruction: 'מה זה? אמרו את השם.',
+          config: {
+            gameType: 'MANUAL_OBSERVATION',
+            observationPrompt: 'הילד/ה מְשַׁיֵּם/ת בעצמו/ה חפצים מוכרים מהתמונות.',
+          },
+        },
+        {
+          id: uuid('a4510000', 4),
+          name: 'רצף פעולות — בוקר',
+          teacherInstruction:
+            'על המסך ארבעה כרטיסים מעורבבים של בוקר של ילדה: מתעוררת, אוכלת ארוחת בוקר, אורזת תיק, הולכת לגן. שַׁאֲלִי "מה עושים קודם?" והילד/ה מקיש/ה על הכרטיסים לפי הסדר; הם נכנסים למשבצות הממוספרות. אפשר לנקות ולסדר מחדש לפני האישור.',
+          childInstruction: 'מה עושים קודם? הקישו על התמונות לפי הסדר.',
+          config: {
+            gameType: 'SEQUENTIAL_TAP',
+            promptAudioUrl: say('מה עושים קודם? הקישו על התמונות לפי הסדר.'),
+            pads: [
+              { id: 'eat', color: '#ffffff', label: 'אוכלת', imageUrl: '/assets/client/morning-2-eat.png' },
+              { id: 'go', color: '#ffffff', label: 'הולכת לגן', imageUrl: '/assets/client/morning-4-go.png' },
+              { id: 'wake', color: '#ffffff', label: 'מתעוררת', imageUrl: '/assets/client/morning-1-wake.png' },
+              { id: 'pack', color: '#ffffff', label: 'אורזת תיק', imageUrl: '/assets/client/morning-3-pack.png' },
+            ],
+            correctSequence: ['wake', 'eat', 'pack', 'go'],
+          },
+        },
+        {
+          id: uuid('a4510000', 5),
+          name: 'רצף תהליכי — השלמת התמונה החסרה',
+          teacherInstruction:
+            'למעלה שתי תמונות של תהליך ומשבצת ריקה. הילד/ה בוחר/ת מבין שלושה כרטיסים את התמונה שמשלימה את התהליך. קודם מוצגת דוגמה (נטילת ידיים), ואחר כך הבדיקה (שתילת פרח).',
+          childInstruction: 'מה קורה בסוף? הקישו על התמונה שחסרה.',
+          config: {
+            gameType: 'MULTI_IMAGE_CHOICE',
+            promptAudioUrl: say('מה קורה בסוף? הקישו על התמונה שחסרה.'),
+            sampleImageUrl: '/assets/client/process-plant-strip.png',
+            options: [
+              { id: 'bake-end', imageUrl: '/assets/client/process-bake-end.png', label: 'אוכלת קאפקייק' },
+              { id: 'plant-end', imageUrl: '/assets/client/process-plant-end.png', label: 'הפרח צמח' },
+              { id: 'handwash-end', imageUrl: '/assets/client/process-handwash-end.png', label: 'ידיים נקיות' },
+            ],
+            correctOptionIds: ['plant-end'],
+          },
+          demoConfig: {
+            gameType: 'MULTI_IMAGE_CHOICE',
+            promptAudioUrl: say('מה קורה בסוף? הקישו על התמונה שחסרה.'),
+            sampleImageUrl: '/assets/client/process-handwash-strip.png',
+            options: [
+              { id: 'handwash-end', imageUrl: '/assets/client/process-handwash-end.png', label: 'ידיים נקיות' },
+              { id: 'bake-end', imageUrl: '/assets/client/process-bake-end.png', label: 'אוכלת קאפקייק' },
+              { id: 'plant-end', imageUrl: '/assets/client/process-plant-end.png', label: 'הפרח צמח' },
+            ],
+            correctOptionIds: ['handwash-end'],
+          },
+        },
+        {
+          id: uuid('a4510000', 6),
+          name: 'סיבה ותוצאה — אופניים',
+          teacherInstruction:
+            'על המסך שלושה כרטיסים מעורבבים: ילד רוכב על אופניים, נתקל באבן, נופל ובוכה. שַׁאֲלִי "מה קרה קודם?" והילד/ה מקיש/ה על הכרטיסים לפי הסדר. אפשר לשאול אחר כך "למה הוא בוכה?".',
+          childInstruction: 'מה קרה קודם? הקישו על התמונות לפי הסדר.',
+          config: {
+            gameType: 'SEQUENTIAL_TAP',
+            promptAudioUrl: say('מה קרה קודם? הקישו על התמונות לפי הסדר.'),
+            pads: [
+              { id: 'fall', color: '#ffffff', label: 'נופל ובוכה', imageUrl: '/assets/client/bike-3-fall.png' },
+              { id: 'ride', color: '#ffffff', label: 'רוכב', imageUrl: '/assets/client/bike-1-ride.png' },
+              { id: 'rock', color: '#ffffff', label: 'נתקל באבן', imageUrl: '/assets/client/bike-2-rock.png' },
+            ],
+            correctSequence: ['ride', 'rock', 'fall'],
+          },
+        },
+        {
+          id: uuid('a4510000', 7),
+          name: 'מושגי מרחב — באמצע',
+          teacherInstruction:
+            'בתמונה שלושה ילדים עומדים בשורה. המערכת שואלת "מי באמצע?" והילד/ה מקיש/ה על הילד/ה. אפשר להמשיך במוחש: לשים חפצים מעל, מתחת, בפנים ובחוץ ולשאול "מה מעל?".',
+          childInstruction: 'תראו לי מי עומד באמצע.',
+          config: {
+            gameType: 'HOTSPOT_IMAGE',
+            promptAudioUrl: say('תראו לי מי עומד באמצע.'),
+            imageUrl: '/assets/client/spatial-row.png',
+            targets: [
+              { id: 'right', x: 0.592, y: 0.06, width: 0.4, height: 0.83 },
+              { id: 'middle', x: 0.29, y: 0.06, width: 0.258, height: 0.83 },
+              { id: 'left', x: 0.037, y: 0.06, width: 0.231, height: 0.83 },
+            ],
+            correctTargetIds: ['middle'],
+          },
+        },
+        {
+          id: uuid('a4510000', 8),
+          name: 'יחיד ורבים',
+          teacherInstruction:
+            'על המסך שני כרטיסים: ילד אחד והרבה ילדים. המערכת שואלת "איפה הילדים?" (רבים), והילד/ה צריך/ה לבחור לפי צורת המילה. אפשר להמשיך בעל-פה: "איפה הילד?".',
+          childInstruction: 'איפה הילדים?',
+          config: {
+            gameType: 'BINARY_IMAGE_CHOICE',
+            promptAudioUrl: say('איפה הילדים?'),
+            options: [
+              { id: 'one', imageUrl: '/assets/client/plural-one.png', label: 'ילד' },
+              { id: 'many', imageUrl: '/assets/client/plural-many.png', label: 'ילדים' },
+            ],
+            correctOptionId: 'many',
+          },
+        },
+        {
+          id: uuid('a4510000', 9),
+          name: 'זכר ונקבה',
+          teacherInstruction:
+            'על המסך בן ובת, שניהם שמחים. המערכת שואלת "מי שמחה?", והילד/ה צריך/ה לבחור לפי צורת הנקבה במילה. אפשר להמשיך בעל-פה: "מי שמח?".',
+          childInstruction: 'מי שמחה?',
+          config: {
+            gameType: 'BINARY_IMAGE_CHOICE',
+            promptAudioUrl: say('מי שמחה?'),
+            options: [
+              { id: 'boy', imageUrl: '/assets/client/gender-boy.png', label: 'בן' },
+              { id: 'girl', imageUrl: '/assets/client/gender-girl.png', label: 'בת' },
+            ],
+            correctOptionId: 'girl',
+          },
+        },
+        {
+          id: uuid('a4510000', 10),
+          name: 'רצף פעולות — ערב',
+          teacherInstruction:
+            'על המסך ארבעה כרטיסים מעורבבים של ערב של ילדה: לובשת פיג\'מה, אמא מקריאה סיפור, נרדמת כשהמנורה דולקת, ישנה בחושך. שַׁאֲלִי "מה עושים קודם?" והילד/ה מקיש/ה על הכרטיסים לפי הסדר.',
+          childInstruction: 'מה עושים קודם? הקישו על התמונות לפי הסדר.',
+          config: {
+            gameType: 'SEQUENTIAL_TAP',
+            promptAudioUrl: say('מה עושים קודם? הקישו על התמונות לפי הסדר.'),
+            pads: [
+              { id: 'asleep', color: '#ffffff', label: 'ישנה בחושך', imageUrl: '/assets/client/evening-4-asleep.png' },
+              { id: 'pajamas', color: '#ffffff', label: 'פיג׳מה', imageUrl: '/assets/client/evening-1-pajamas.png' },
+              { id: 'lamp', color: '#ffffff', label: 'נרדמת', imageUrl: '/assets/client/evening-3-lamp.png' },
+              { id: 'story', color: '#ffffff', label: 'סיפור', imageUrl: '/assets/client/evening-2-story.png' },
+            ],
+            correctSequence: ['pajamas', 'story', 'lamp', 'asleep'],
+          },
+        },
+        {
+          id: uuid('a4510000', 11),
+          name: 'רצף תהליכי — אפייה',
+          teacherInstruction:
+            'למעלה שתי תמונות של אפיית קאפקייק ומשבצת ריקה. הילד/ה בוחר/ת מבין שלושה כרטיסים את התמונה שמשלימה את התהליך.',
+          childInstruction: 'מה קורה בסוף? הקישו על התמונה שחסרה.',
+          config: {
+            gameType: 'MULTI_IMAGE_CHOICE',
+            promptAudioUrl: say('מה קורה בסוף? הקישו על התמונה שחסרה.'),
+            sampleImageUrl: '/assets/client/process-bake-strip.png',
+            options: [
+              { id: 'plant-end', imageUrl: '/assets/client/process-plant-end.png', label: 'הפרח צמח' },
+              { id: 'handwash-end', imageUrl: '/assets/client/process-handwash-end.png', label: 'ידיים נקיות' },
+              { id: 'bake-end', imageUrl: '/assets/client/process-bake-end.png', label: 'אוכלת קאפקייק' },
+            ],
+            correctOptionIds: ['bake-end'],
+          },
+        },
+        {
+          id: uuid('a4510000', 12),
+          name: 'מילות שאלה — מי?',
+          teacherInstruction:
+            'בתמונה ילד וילדה משחקים בחדר. המערכת שואלת "מי משחק עם המכונית?" והילד/ה מקיש/ה. אפשר להמשיך בעל-פה על אותה תמונה: "מה הילדה מחזיקה?", "כמה ילדים יש?", "איפה הדובי?".',
+          childInstruction: 'מי משחק עם המכונית?',
+          config: {
+            gameType: 'HOTSPOT_IMAGE',
+            promptAudioUrl: say('מי משחק עם המכונית?'),
+            imageUrl: '/assets/client/scene-playroom.png',
+            targets: [
+              { id: 'boy', x: 0.16, y: 0.25, width: 0.33, height: 0.72 },
+              { id: 'girl', x: 0.53, y: 0.25, width: 0.31, height: 0.72 },
+            ],
+            correctTargetIds: ['boy'],
           },
         },
       ],
@@ -856,7 +1254,7 @@ const AGE_5_6: AgeGroupContent = {
           childInstruction: 'הקשיבו למילה — אם היא ארוכה הקישו על הרכבת, ואם קצרה הקישו על האוטו.',
           config: {
             gameType: 'BINARY_IMAGE_CHOICE',
-            promptAudioUrl: audio('מילה-תרנגולת'),
+            promptAudioUrl: say('תַּרְנְגוֹלֶת'),
             options: [
               { id: 'train', imageUrl: '/assets/object-train.png', label: 'רכבת — מילה ארוכה' },
               { id: 'car', imageUrl: '/assets/car-a.png', label: 'אוטו — מילה קצרה' },
@@ -872,7 +1270,7 @@ const AGE_5_6: AgeGroupContent = {
           childInstruction: 'הקשיבו למילה — אם היא ארוכה הקישו על הרכבת, ואם קצרה הקישו על האוטו.',
           config: {
             gameType: 'BINARY_IMAGE_CHOICE',
-            promptAudioUrl: audio('מילה-כד'),
+            promptAudioUrl: say('כַּד'),
             options: [
               { id: 'train', imageUrl: '/assets/object-train.png', label: 'רכבת — מילה ארוכה' },
               { id: 'car', imageUrl: '/assets/car-a.png', label: 'אוטו — מילה קצרה' },

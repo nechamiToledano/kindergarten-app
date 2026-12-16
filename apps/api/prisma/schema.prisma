@@ -355,3 +355,40 @@ model AuditLog {
 
   @@index([entity, entityId])
 }
+
+/**
+ * Client feedback during development — a note the client left on a specific
+ * screen, pulled into the repo by `scripts/feedback.ts`. Deliberately not
+ * tenant-scoped: it is about the product, not about a kindergarten's data.
+ * `attachments` holds `{ key, name, mimeType, sizeBytes }[]` (images and audio)
+ * in object storage under `feedback/`, which the public media proxy refuses to
+ * serve.
+ */
+model ClientFeedback {
+  id          String    @id @default(uuid())
+  authorId    String?
+  authorName  String
+  app         String
+  kind        String
+  status      String    @default("OPEN")
+  body        String
+  pageUrl     String
+  pageTitle   String?
+  pageContext String?
+  viewport    String?
+  userAgent   String?
+  target      Json?
+  /// What the screen showed (subdomain id/name…) and the sounds that had just played.
+  screen      Json?
+  attachments Json      @default("[]")
+  /// `{ from: 'client' | 'dev', text, at }[]` — replies under the note, both ways.
+  thread      Json      @default("[]")
+  /// The latest developer reply, kept alongside `thread` for a quick read in SQL.
+  resolution  String?
+  resolvedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([authorId, createdAt])
+}

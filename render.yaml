@@ -8,7 +8,9 @@ services:
     # Migrations need a session-level advisory lock, which Neon's pooler (pgbouncer)
     # can't provide, so they run against the direct host (same URL minus "-pooler").
     # The app itself keeps using the pooled DATABASE_URL.
-    startCommand: DATABASE_URL="$(echo "$DATABASE_URL" | sed 's/-pooler//')" pnpm --filter @kga/api prisma:deploy && pnpm --filter @kga/api start:prod
+    # The advisory lock is also skipped: a lock left behind by an earlier killed
+    # deploy would otherwise block every later one, and only one instance migrates.
+    startCommand: PRISMA_SCHEMA_DISABLE_ADVISORY_LOCK=1 DATABASE_URL="$(echo "$DATABASE_URL" | sed 's/-pooler//')" pnpm --filter @kga/api prisma:deploy && pnpm --filter @kga/api start:prod
     envVars:
       - key: NODE_ENV
         value: production

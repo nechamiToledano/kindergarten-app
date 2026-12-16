@@ -16,16 +16,21 @@ export function OptionGrid({
   children,
   gap = 'clamp(1.25rem, 4vw, 3rem)',
   alignItems,
+  compact = false,
 }: {
   children: ReactNode;
   gap?: string;
   alignItems?: CSSProperties['alignItems'];
+  /** Keep the cards side by side in the middle instead of spreading them across the row. */
+  compact?: boolean;
 }) {
   return (
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(clamp(110px, 22vw, 160px), 1fr))',
+        ...(compact
+          ? { gridAutoFlow: 'column', justifyContent: 'center' }
+          : { gridTemplateColumns: 'repeat(auto-fit, minmax(clamp(110px, 22vw, 160px), 1fr))' }),
         gap,
         justifyItems: 'center',
         alignItems,
@@ -55,7 +60,7 @@ export function SampleImage({ src, alt }: { src: string; alt: string }) {
           padding: 12,
           background: '#fff',
           borderRadius: 24,
-          border: '4px solid var(--accent-2, #2f8f5b)',
+          border: 'var(--play-image-frame)',
           boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
         }}
       />

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Role } from '@kga/contracts';
-import { AppShell, LibraryIcon, ReportsIcon, SettingsIcon, UsersGroupIcon, type NavItem } from '@kga/ui';
+import { AppShell, FeedbackWidget, LibraryIcon, ReportsIcon, SettingsIcon, UsersGroupIcon, type NavItem } from '@kga/ui';
 import { LoginScreen } from './features/auth/LoginScreen';
 import { ContentBrowser } from './features/content/ContentBrowser';
 import { StaffBrowser } from './features/staff/StaffBrowser';
@@ -8,6 +8,7 @@ import { SettingsScreen } from './features/settings/SettingsScreen';
 import { AuditLogScreen } from './features/audit/AuditLogScreen';
 import { MediaLibraryScreen } from './features/media/MediaLibraryScreen';
 import { useAuth } from './shared/auth/AuthProvider';
+import { feedbackClient } from './shared/api/feedback';
 
 type Tab = 'content' | 'media' | 'staff' | 'settings' | 'audit';
 
@@ -65,21 +66,29 @@ export default function App() {
   const nav: NavItem[] = availableTabs.map((t) => ({ key: t, label: TAB_LABEL[t], icon: TAB_ICON[t] }));
 
   return (
-    <AppShell
-      brand="מערכת ניהול"
-      nav={nav}
-      active={active ?? ''}
-      onNavigate={(key) => setTab(key as Tab)}
-      user={user ? { name: user.displayName, role: ROLE_LABEL[user.role] } : undefined}
-      onLogout={logout}
-      title={active ? TAB_LABEL[active] : 'ניהול'}
-    >
-      {active === 'content' && <ContentBrowser />}
-      {active === 'media' && <MediaLibraryScreen />}
-      {active === 'staff' && <StaffBrowser />}
-      {active === 'settings' && <SettingsScreen />}
-      {active === 'audit' && <AuditLogScreen />}
-      {!active && <p className="text-sm text-muted-foreground">לחשבון זה אין גישה לאף אחד ממסכי הניהול.</p>}
-    </AppShell>
+    <>
+      <AppShell
+        brand="מערכת ניהול"
+        nav={nav}
+        active={active ?? ''}
+        onNavigate={(key) => setTab(key as Tab)}
+        user={user ? { name: user.displayName, role: ROLE_LABEL[user.role] } : undefined}
+        onLogout={logout}
+        title={active ? TAB_LABEL[active] : 'ניהול'}
+      >
+        {active === 'content' && <ContentBrowser />}
+        {active === 'media' && <MediaLibraryScreen />}
+        {active === 'staff' && <StaffBrowser />}
+        {active === 'settings' && <SettingsScreen />}
+        {active === 'audit' && <AuditLogScreen />}
+        {!active && <p className="text-sm text-muted-foreground">לחשבון זה אין גישה לאף אחד ממסכי הניהול.</p>}
+      </AppShell>
+      {/* The admin switches tabs without changing the URL, so the tab is sent as context. */}
+      <FeedbackWidget
+        app="admin"
+        client={feedbackClient}
+        pageContext={active ? `ניהול · ${TAB_LABEL[active]}` : undefined}
+      />
+    </>
   );
 }

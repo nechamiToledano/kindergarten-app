@@ -9,7 +9,16 @@ import {
   type SubdomainForPlay,
   type SubdomainLevel,
 } from '@kga/contracts';
-import { Badge, Button, Field, Input, Select, Switch, Textarea } from '@kga/ui';
+import {
+  Badge,
+  Button,
+  Field,
+  Input,
+  Select,
+  Switch,
+  Textarea,
+  useFeedbackScreen,
+} from '@kga/ui';
 import { engineRegistry } from '../../shared/engine';
 import { contentApi } from './api';
 import { GAME_TYPE_LABELS } from './fieldLabels';
@@ -63,6 +72,9 @@ export function SubdomainEditor({
   // gameConfig, and the editor must never open on a partial record.
   const [existing, setExisting] = useState<SubdomainForPlay | null>(null);
   const [loading, setLoading] = useState(subdomainId !== null);
+  useFeedbackScreen(
+    subdomainId ? { subdomainId, subdomainName: existing?.name ?? null } : null,
+  );
 
   const [meta, setMeta] = useState<Meta>({
     name: '',

@@ -21,6 +21,7 @@ import { MediaModule } from './media/media.module.js';
 import { SettingsCoreModule } from './settings/settings.service.js';
 import { SettingsModule } from './settings/settings.module.js';
 import { NetworksModule } from './networks/networks.module.js';
+import { FeedbackModule } from './feedback/feedback.module.js';
 
 @Module({
   imports: [
@@ -47,6 +48,7 @@ import { NetworksModule } from './networks/networks.module.js';
     ReportsModule,
     MediaModule,
     SettingsModule,
+    FeedbackModule,
   ],
   controllers: [HealthController],
   providers: [

@@ -7,7 +7,19 @@ import { ImageCard, OptionGrid } from '../ui';
 type Config = Extract<GameConfig, { gameType: 'BINARY_IMAGE_CHOICE' }>;
 
 /** Spec §4.1 — two images, tap the one matching the prompt. Answer: the option id. */
-export function BinaryImageChoice({ config, disabled, instructionPlaying = false, attempt = 0, promptClipsDone = 0, onAnswer }: GameComponentProps<Config>) {
+export function BinaryImageChoice({
+  config,
+  disabled,
+  instructionPlaying = false,
+  attempt = 0,
+  promptClipsDone = 0,
+  playingClip = null,
+  soundReplays = 0,
+  onAnswer,
+}: GameComponentProps<Config>) {
+  // From the second "hear it again", the picture whose sound is playing blinks.
+  const cuedOptionId =
+    soundReplays >= 2 && playingClip !== null ? config.sequenceCueOptionIds?.[playingClip] ?? null : null;
   // With `revealAfterAudio` the pictures appear once the first clip (the animal
   // sound) has finished, while the question is still being asked. On the last
   // attempt they are shown from the start.
@@ -27,6 +39,7 @@ export function BinaryImageChoice({ config, disabled, instructionPlaying = false
           src={option.imageUrl}
           label={option.label}
           disabled={disabled}
+          className={cuedOptionId === option.id ? 'is-cued' : undefined}
           onClick={() => onAnswer(option.id)}
         />
       ))}

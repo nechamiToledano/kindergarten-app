@@ -132,6 +132,9 @@ export class MediaService {
   /** Backs the `/media/file/:key` proxy for drivers with a private bucket (§14.3). */
   async streamFile(key: string): Promise<{ body: Readable; contentType: string }> {
     if (!this.storage.get) throw new NotFoundException('Asset not found');
+    // Client feedback screenshots can show children's names; this route is
+    // public, so they are only ever read by the feedback script.
+    if (key.startsWith('feedback/')) throw new NotFoundException('Asset not found');
     try {
       return await this.storage.get(key);
     } catch (err) {

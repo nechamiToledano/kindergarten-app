@@ -34,3 +34,6 @@ pnpm-debug.log*
 coverage/
 playwright-report/
 test-results/
+
+# Client feedback pulled from the live DB (screenshots can show children's names)
+docs/feedback/

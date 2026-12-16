@@ -62,6 +62,7 @@ export function SyllableCount({ config, disabled, onAnswer }: GameComponentProps
       <img
         src={config.wordImageUrl}
         alt="המילה"
+        className="game-framed-image"
         style={{ inlineSize: 'clamp(120px, 24vw, 220px)', blockSize: 'clamp(120px, 24vw, 220px)', objectFit: 'cover', borderRadius: 16 }}
       />
       <div style={rowStyle}>
