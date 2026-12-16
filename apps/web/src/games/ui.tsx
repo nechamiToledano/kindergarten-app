@@ -53,9 +53,13 @@ export function SampleImage({ src, alt }: { src: string; alt: string }) {
       <img
         src={src}
         alt={alt}
+        // Sized by the picture's own shape, not a fixed square: a wide strip
+        // (a process with an empty last step) fills the row instead of
+        // shrinking to a thumbnail in the middle of an empty box.
         style={{
-          inlineSize: 'clamp(140px, 30vh, 260px)',
-          blockSize: 'clamp(140px, 30vh, 260px)',
+          maxInlineSize: 'min(720px, 86vw)',
+          maxBlockSize: 'clamp(140px, 30vh, 260px)',
+          minBlockSize: 120,
           objectFit: 'contain',
           padding: 12,
           background: '#fff',
