@@ -72,3 +72,17 @@ export function AssetPreloader({
   if (status === 'error') return <>{fallback ?? <p>שגיאה בטעינת התכנים</p>}</>;
   return <>{fallback ?? <p>טוען…</p>}</>;
 }
+
+/**
+ * Warms the browser cache for games the child has not reached yet (the rest
+ * of the session's plan), so the next board opens with its pictures already
+ * there instead of loading in front of the child. Fire-and-forget: a failure
+ * here only means that game loads normally later.
+ */
+export function prefetchImages(urls: string[]): void {
+  for (const url of new Set(urls)) {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+  }
+}

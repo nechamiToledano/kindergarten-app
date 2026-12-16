@@ -30,6 +30,22 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        // Game pictures and sounds: served from the device after the first
+        // time (no round trip to ask "did it change?"), and refreshed in the
+        // background, so an image replaced under the same name still
+        // arrives, one visit later.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) =>
+              url.pathname.startsWith('/assets/') || url.pathname.startsWith('/api/v1/media/file/'),
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'game-media',
+              expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
     }),
   ],

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import type { SessionPlanItem } from '@kga/contracts';
@@ -15,6 +15,8 @@ import {
   cn,
 } from '@kga/ui';
 import { getPlanContent } from '../../shared/api/endpoints';
+import { prefetchImages } from '../../shared/assets/AssetPreloader';
+import { engineRegistry } from '../../games/registry';
 import {
   useAbandonSession,
   useCompleteSession,
@@ -74,6 +76,19 @@ export function SessionRunner() {
     () => new Map((contentQuery.data ?? []).map((item) => [item.id, item])),
     [contentQuery.data],
   );
+
+  // Every picture in the plan starts downloading as soon as the plan is
+  // known, while the teacher is still reading the first instruction.
+  useEffect(() => {
+    const urls = (contentQuery.data ?? []).flatMap((item) =>
+      [item.gameConfig, item.demoConfig]
+        .filter((config): config is NonNullable<typeof config> => Boolean(config))
+        .flatMap((config) => engineRegistry.get(config.gameType).assetsOf(config as never))
+        .filter((asset) => asset.kind === 'image')
+        .map((asset) => asset.url),
+    );
+    prefetchImages(urls);
+  }, [contentQuery.data]);
 
   const handleComplete = useCallback(
     async (result: SubdomainRunResult) => {
