@@ -26,7 +26,10 @@ function preloadOne(asset: AssetRef): Promise<void> {
     img.addEventListener('load', () => resolve(), { once: true });
     img.addEventListener('error', () => reject(new Error(`image: ${asset.url}`)), { once: true });
     img.src = asset.url;
-    if (img.decode) void img.decode().then(resolve).catch(() => resolve());
+    // A rejected decode() (Safari does this for an image still downloading)
+    // must not count as ready: the board would show half-loaded pictures.
+    // Fall back to the load/error events instead.
+    if (img.decode) void img.decode().then(resolve).catch(() => undefined);
   });
 }
 
