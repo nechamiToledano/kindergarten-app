@@ -170,14 +170,42 @@ export function FeedbackWidget({
   const [notes, setNotes] = useState<FeedbackNote[] | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
+  // The API sleeps on Render's free plan, so the first call after a quiet
+  // spell can fail while it wakes. A failure is retried with backoff, and
+  // again whenever the tab comes back into view; only an explicit "disabled"
+  // from the setting is final.
   useEffect(() => {
     let cancelled = false;
-    client
-      .enabled()
-      .then((r) => !cancelled && setEnabled(r.enabled))
-      .catch(() => !cancelled && setEnabled(false));
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let attempt = 0;
+
+    const check = () => {
+      if (settled || cancelled) return;
+      clearTimeout(timer);
+      client
+        .enabled()
+        .then((r) => {
+          if (cancelled) return;
+          settled = true;
+          setEnabled(r.enabled);
+        })
+        .catch(() => {
+          if (cancelled) return;
+          attempt += 1;
+          timer = setTimeout(check, Math.min(5_000 * attempt, 60_000));
+        });
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') check();
+    };
+
+    check();
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       cancelled = true;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [client]);
 

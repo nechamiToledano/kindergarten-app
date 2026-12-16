@@ -58,7 +58,7 @@ export function SampleImage({ src, alt }: { src: string; alt: string }) {
         // shrinking to a thumbnail in the middle of an empty box.
         style={{
           maxInlineSize: 'min(720px, 86vw)',
-          maxBlockSize: 'clamp(140px, 30vh, 260px)',
+          maxBlockSize: 'clamp(120px, 26vh, 240px)',
           minBlockSize: 120,
           objectFit: 'contain',
           padding: 12,
@@ -107,7 +107,6 @@ export function ImageCard({
       style={{
         minInlineSize: MIN_TOUCH_TARGET_PX,
         minBlockSize: MIN_TOUCH_TARGET_PX,
-        borderColor: selected ? 'var(--accent-2)' : 'transparent',
         opacity: disabled && !selected ? 0.55 : 1,
         ...style,
       }}

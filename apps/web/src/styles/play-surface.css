@@ -694,19 +694,24 @@
 
 .game-image-card {
   position: relative;
-  border: 4px solid transparent;
-  border-radius: 24px;
-  background: var(--play-panel);
-  padding: 0.5rem;
+  /* The picture's black frame is the card's edge: no border, padding or
+     shadow of its own, so nothing shows around the frame. */
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  padding: 0;
   cursor: pointer;
-  transition: transform 150ms var(--play-ease), border-color 150ms, box-shadow 150ms;
+  transition: transform 150ms var(--play-ease);
+}
+
+.game-image-card .game-image-card-frame {
   box-shadow: 0 10px 24px -18px rgba(51, 64, 59, 0.6);
+  transition: border-color 150ms, box-shadow 150ms;
 }
 
 @media (hover: hover) {
   .game-image-card:hover:not(:disabled) {
     transform: translateY(-3px) scale(1.03);
-    box-shadow: 0 16px 28px -16px rgba(51, 64, 59, 0.5);
   }
 }
 
@@ -714,9 +719,11 @@
   transform: scale(0.96);
 }
 
-.game-image-card[aria-pressed='true'],
-.game-image-card.is-selected {
+/* Picked: the black frame itself turns blue and thickens. */
+.game-image-card[aria-pressed='true'] .game-image-card-frame,
+.game-image-card.is-selected .game-image-card-frame {
   border-color: var(--play-cool);
+  box-shadow: 0 0 0 3px var(--play-cool);
 }
 
 .game-image-card-frame,
@@ -730,7 +737,7 @@
 }
 
 /* "Hear it again" hint: the picture whose sound is playing pulses. */
-.game-image-card.is-cued {
+.game-image-card.is-cued .game-image-card-frame {
   border-color: var(--play-warm);
   animation: cue-pulse 700ms ease-in-out infinite;
 }
